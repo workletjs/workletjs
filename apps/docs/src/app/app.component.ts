@@ -85,7 +85,7 @@ export class AppComponent {
   protected closeSiteSections(
     disclosure: HTMLDetailsElement,
     trigger: HTMLElement,
-    event?: KeyboardEvent,
+    event?: Event,
   ): void {
     if (!disclosure.open) {
       return;
