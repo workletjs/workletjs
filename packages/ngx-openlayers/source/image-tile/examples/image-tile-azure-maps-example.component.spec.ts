@@ -580,6 +580,35 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
     expect(host(fixture).querySelector('[role="alert"]')).toBeNull();
   });
 
+  it('loads the initial viewport with the new key after a final frame from the old map', async () => {
+    const fetchAttribution = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 403 }))
+      .mockResolvedValueOnce(Response.json({ copyrights: ['© New session'] }));
+    vi.stubGlobal('fetch', fetchAttribution);
+    const fixture = createExample();
+    const parisBounds = [2, 48, 3, 49];
+    await submitKey(fixture, 'old-key');
+    const oldMap = requireMap(fixture);
+    renderViewport(oldMap, parisBounds);
+    await settle(fixture);
+
+    button(fixture, 'Re-enter key').click();
+    renderViewport(oldMap, parisBounds, 'moveend');
+    await settle(fixture);
+    expect(fetchAttribution).toHaveBeenCalledTimes(1);
+
+    await submitKey(fixture, 'new-key');
+    const newMap = requireMap(fixture);
+    renderViewport(newMap, parisBounds);
+    await settle(fixture);
+
+    const request = new URL(fetchAttribution.mock.lastCall?.[0]?.toString() ?? '');
+    expect(fetchAttribution).toHaveBeenCalledTimes(2);
+    expect(request.searchParams.get('subscription-key')).toBe('new-key');
+    expect(tileRequest(newMap).searchParams.get('tilesetId')).toBe('microsoft.imagery');
+  });
+
   it('lets a tile failure return to the empty key form and cancels a pending attribution update', async () => {
     const pending = Promise.withResolvers<Response>();
     const fetchAttribution = vi
@@ -604,9 +633,13 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
     renderViewport(activeMap, [0, 47, 5, 50], 'moveend');
     const signal = fetchAttribution.mock.lastCall?.[1]?.signal;
     button(fixture, 'Re-enter key').click();
+    source.dispatchEvent(new TileSourceEvent('tileloaderror', tile));
     await settle(fixture);
     expect(signal?.aborted).toBe(true);
     expect(host(fixture).querySelector('input')?.value).toBe('');
     pending.resolve(Response.json({ copyrights: ['© Unused credit'] }));
+
+    await submitKey(fixture, 'new-key');
+    expect(host(fixture).querySelector('[role="alert"]')).toBeNull();
   });
 });
