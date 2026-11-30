@@ -46,6 +46,8 @@ If the browser reports a connection error, check that your network or proxy can 
 restricts cross-origin requests, add this site's origin to the allowed origins in your
 [Azure Maps CORS settings](https://learn.microsoft.com/en-us/azure/azure-maps/azure-maps-authentication#cross-origin-resource-sharing-cors).
 
+<!-- example-id: image-tile-azure-maps -->
+
 {{ NgDocActions.demo("WolImageTileAzureMapsExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/image-tile/image-tile-source.component.ts#WolImageTileSourceComponent") }}
