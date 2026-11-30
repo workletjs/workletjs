@@ -1,0 +1,17 @@
+<a class="catalog-link" routerLink="/examples" [queryParams]="returnQueryParams">
+  <span aria-hidden="true">←</span>
+  Back to examples
+</a>
+
+@if (example; as activeExample) {
+  <header>
+    <h1>{{ activeExample.entry.title }}</h1>
+    <a class="component-link" [routerLink]="activeExample.entry.componentRoute">
+      {{ activeExample.entry.componentTitle }} component documentation
+    </a>
+  </header>
+
+  <ng-doc-demo [componentName]="activeExample.entry.demoKey" />
+} @else {
+  <h1>Example not found</h1>
+}
