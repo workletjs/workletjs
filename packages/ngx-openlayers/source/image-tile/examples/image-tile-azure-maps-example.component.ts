@@ -134,8 +134,8 @@ function azureUrl(
       <wol-map
         class="h-96"
         tabindex="0"
-        (wolPreCompose)="prepareFrame($event)"
-        (wolMoveEnd)="refreshAttribution()"
+        (wolPreCompose)="prepareFrame(activeSession, $event)"
+        (wolMoveEnd)="refreshAttribution(activeSession)"
       >
         <wol-view
           [wolCenter]="activeSession.center"
@@ -152,7 +152,7 @@ function azureUrl(
               wolReferrerPolicy="no-referrer"
               [wolAttributions]="layer.attributions"
               [wolAttributionsCollapsible]="false"
-              (wolTileLoadError)="showTileError()"
+              (wolTileLoadError)="showTileError(activeSession)"
             />
           </wol-tile-layer>
         }
@@ -239,22 +239,25 @@ export class WolImageTileAzureMapsExampleComponent {
   }
 
   protected reenterKey(): void {
+    this.session.set(null);
     this.attributionRequest?.abort();
+    this.attributionRequest = undefined;
     this.viewport.set(undefined);
     this.requestedViewport = undefined;
     this.layers.set([]);
     this.selectedTileset.set(basemaps[0].tilesetId);
     this.error.set(null);
-    this.session.set(null);
   }
 
-  protected showTileError(): void {
-    if (!this.error()) this.error.set({ message: 'Some Azure Maps tiles could not be loaded.' });
+  protected showTileError(session: MapSession): void {
+    if (this.session() === session && !this.error()) {
+      this.error.set({ message: 'Some Azure Maps tiles could not be loaded.' });
+    }
   }
 
-  protected prepareFrame(event: RenderEvent): void {
+  protected prepareFrame(session: MapSession, event: RenderEvent): void {
     const frameState = event.frameState;
-    if (!frameState?.extent) return;
+    if (this.session() !== session || !frameState?.extent) return;
     const { viewState, layerStatesArray } = frameState;
     const view = { extent: frameState.extent, viewState, layerStatesArray };
     const firstViewport = !this.viewport();
@@ -269,7 +272,8 @@ export class WolImageTileAzureMapsExampleComponent {
     if (firstViewport && viewport) void this.loadViewport(viewport);
   }
 
-  protected refreshAttribution(): void {
+  protected refreshAttribution(session: MapSession): void {
+    if (this.session() !== session) return;
     const viewport = this.viewport();
     if (viewport && !sameViewport(viewport, this.requestedViewport)) {
       void this.loadViewport(viewport);
