@@ -13,8 +13,9 @@ import { DomSanitizer } from '@angular/platform-browser';
 
 import MapEvent from 'ol/MapEvent';
 import { equals } from 'ol/array';
+import { Coordinate } from 'ol/coordinate';
 import { getIntersection, isEmpty, wrapAndSliceX } from 'ol/extent';
-import { fromLonLat, transformExtent } from 'ol/proj';
+import { fromLonLat, getUserProjection, transformExtent } from 'ol/proj';
 import { createXYZ } from 'ol/tilegrid';
 
 import { WolTileLayerModule } from '@workletjs/ngx-openlayers/layer/tile';
@@ -22,6 +23,7 @@ import { WolMapModule } from '@workletjs/ngx-openlayers/map';
 import { WolImageTileSourceModule } from '@workletjs/ngx-openlayers/source/image-tile';
 import { WolViewModule } from '@workletjs/ngx-openlayers/view';
 
+const tileSize = 256;
 const basemaps = [
   { label: 'Satellite', tilesetId: 'microsoft.imagery' },
   { label: 'Roads', tilesetId: 'microsoft.base.road' },
@@ -30,15 +32,25 @@ const basemaps = [
 
 type TilesetId = (typeof basemaps)[number]['tilesetId'];
 
+interface MapSession {
+  readonly key: string;
+  readonly center: Coordinate;
+}
+
 interface AzureTileLayer {
   readonly tilesetId: TilesetId;
   readonly url: string;
   readonly attributions: string[];
+  readonly viewport: Viewport;
 }
 
 interface Viewport {
   readonly zoom: string;
   readonly bounds: string[];
+}
+
+function sameViewport(viewport: Viewport, previous?: Viewport): boolean {
+  return previous?.zoom === viewport.zoom && equals(previous.bounds, viewport.bounds);
 }
 
 function azureUrl(
@@ -69,7 +81,7 @@ function azureUrl(
     WolImageTileSourceModule,
   ],
   template: `
-    @if (subscriptionKey()) {
+    @if (session(); as activeSession) {
       <div class="mb-3 flex flex-wrap gap-2" role="group" aria-label="Basemap style">
         @for (basemap of basemaps; track basemap.tilesetId) {
           <button
@@ -95,7 +107,7 @@ function azureUrl(
         (wolMoveEnd)="updateViewport($event)"
       >
         <wol-view
-          [wolCenter]="paris"
+          [wolCenter]="activeSession.center"
           [wolZoom]="12"
           [wolMinZoom]="tileGrid.getMinZoom()"
           [wolMaxZoom]="tileGrid.getMaxZoom()"
@@ -134,10 +146,9 @@ function azureUrl(
 })
 export class WolImageTileAzureMapsExampleComponent {
   protected readonly basemaps = basemaps;
-  protected readonly paris = fromLonLat([2.35, 48.85]);
-  protected readonly tileGrid = createXYZ({ minZoom: 1, maxZoom: 19, tileSize: 256 });
+  protected readonly tileGrid = createXYZ({ minZoom: 1, maxZoom: 19, tileSize });
   protected readonly enteredKey = signal('');
-  protected readonly subscriptionKey = signal('');
+  protected readonly session = signal<MapSession | null>(null);
   protected readonly selectedTileset = signal<TilesetId>(basemaps[0].tilesetId);
   protected readonly layers = signal<AzureTileLayer[]>([]);
   protected readonly error = signal<string | null>(null);
@@ -154,7 +165,8 @@ export class WolImageTileAzureMapsExampleComponent {
     event.preventDefault();
     const key = this.enteredKey().trim();
     if (key) {
-      this.subscriptionKey.set(key);
+      const center = fromLonLat([2.35, 48.85], getUserProjection() ?? 'EPSG:3857');
+      this.session.set({ key, center });
       this.enteredKey.set('');
     }
   }
@@ -171,7 +183,7 @@ export class WolImageTileAzureMapsExampleComponent {
     this.layers.set([]);
     this.selectedTileset.set(basemaps[0].tilesetId);
     this.error.set(null);
-    this.subscriptionKey.set('');
+    this.session.set(null);
   }
 
   protected showTileError(): void {
@@ -192,19 +204,17 @@ export class WolImageTileAzureMapsExampleComponent {
       .filter((slice) => !isEmpty(slice))
       .map((slice) => transformExtent(slice, projection, 'EPSG:4326').join(','));
     const zoom = String(this.tileGrid.getZForResolution(viewState.resolution));
-    if (
-      !bounds.length ||
-      (this.viewport?.zoom === zoom && this.viewport.bounds.join('|') === bounds.join('|'))
-    )
-      return;
+    const viewport = { zoom, bounds };
+    if (!bounds.length || sameViewport(viewport, this.viewport)) return;
 
-    this.viewport = { zoom, bounds };
-    void this.loadViewport(this.viewport);
+    this.viewport = viewport;
+    void this.loadViewport(viewport);
   }
 
-  private async loadViewport({ zoom, bounds }: Viewport): Promise<void> {
-    const key = this.subscriptionKey();
+  private async loadViewport(viewport: Viewport): Promise<void> {
+    const key = this.session()?.key;
     if (!key) return;
+    const { zoom, bounds } = viewport;
     const tilesetId = this.selectedTileset();
     this.attributionRequest?.abort();
     const controller = new AbortController();
@@ -237,23 +247,32 @@ export class WolImageTileAzureMapsExampleComponent {
       if (!attributions.length) throw new Error('Missing map attribution.');
 
       const [currentLayer] = this.layers();
-      if (currentLayer?.tilesetId !== tilesetId) this.error.set(null);
-      if (
-        currentLayer?.tilesetId !== tilesetId ||
-        !equals(currentLayer.attributions, attributions)
-      ) {
-        this.layers.set([
-          {
-            tilesetId,
-            url: `${azureUrl('tile', key, tilesetId, { tileSize: '256' })}&zoom={z}&x={x}&y={y}`,
-            attributions,
-          },
-        ]);
-      }
+      const sameTileset = currentLayer?.tilesetId === tilesetId;
+      const sameCredits = sameTileset && equals(currentLayer.attributions, attributions);
+      if (!sameTileset) this.error.set(null);
+      this.layers.set([
+        {
+          tilesetId,
+          url: sameTileset
+            ? currentLayer.url
+            : `${azureUrl('tile', key, tilesetId, { tileSize: String(tileSize) })}&zoom={z}&x={x}&y={y}`,
+          attributions: sameCredits ? currentLayer.attributions : attributions,
+          viewport,
+        },
+      ]);
     } catch {
       if (signal.aborted) return;
       controller.abort();
-      this.layers.set([]);
+      const [currentLayer] = this.layers();
+      if (
+        currentLayer &&
+        currentLayer.tilesetId !== tilesetId &&
+        sameViewport(viewport, currentLayer.viewport)
+      ) {
+        this.selectedTileset.set(currentLayer.tilesetId);
+      } else {
+        this.layers.set([]);
+      }
       this.error.set(
         'Unable to load Azure Maps attribution. Check your subscription key and allowed origins.',
       );
