@@ -5,7 +5,15 @@ import Map, { FrameState } from 'ol/Map';
 import MapEvent from 'ol/MapEvent';
 import { Extent } from 'ol/extent';
 import TileLayer from 'ol/layer/Tile';
-import { fromLonLat, toLonLat, transformExtent } from 'ol/proj';
+import {
+  clearUserProjection,
+  fromLonLat,
+  getUserProjection,
+  setUserProjection,
+  toLonLat,
+  transformExtent,
+  useGeographic,
+} from 'ol/proj';
 import ImageTile from 'ol/source/ImageTile';
 import { TileSourceEvent } from 'ol/source/Tile';
 
@@ -119,6 +127,25 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
     expect(view.getZoom()).toBe(12);
     expect(view.getMinZoom()).toBe(1);
     expect(view.getMaxZoom()).toBe(19);
+  });
+
+  it('opens Paris when another map example has enabled geographic coordinates', async () => {
+    const previousProjection = getUserProjection();
+    const fetchAttribution = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchAttribution);
+    const fixture = createExample();
+    useGeographic();
+    try {
+      await submitKey(fixture, 'mock-key');
+      const view = requireMap(fixture).getView();
+
+      expect(view.getCenter()).toEqual([expect.closeTo(2.35, 6), expect.closeTo(48.85, 6)]);
+      expect(view.getZoom()).toBe(12);
+      expect(getUserProjection()?.getCode()).toBe('EPSG:4326');
+    } finally {
+      if (previousProjection) setUserProjection(previousProjection);
+      else clearUserProjection();
+    }
   });
 
   it('waits for sanitized satellite attribution before displaying the corresponding tiles', async () => {
@@ -284,6 +311,67 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
     fixture.destroy();
     expect(pendingRequest?.aborted).toBe(true);
     pending.resolve(Response.json({ copyrights: ['© Unused credit'] }));
+  });
+
+  it('keeps credited satellite tiles visible when a different style fails at that viewport', async () => {
+    const fetchAttribution = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ copyrights: ['© Satellite'] }))
+      .mockResolvedValueOnce(Response.json({ copyrights: ['© Satellite'] }))
+      .mockResolvedValueOnce(new Response(null, { status: 403 }))
+      .mockResolvedValueOnce(Response.json({ copyrights: ['© Roads'] }));
+    vi.stubGlobal('fetch', fetchAttribution);
+    const fixture = createExample();
+    await submitKey(fixture, 'mock-key');
+    const activeMap = requireMap(fixture);
+    renderViewport(activeMap, [2, 48, 3, 49]);
+    await settle(fixture);
+    const satellite = tileSource(activeMap);
+    renderViewport(activeMap, [3, 48, 4, 49], 'moveend');
+    await settle(fixture);
+
+    button(fixture, 'Roads').click();
+    await settle(fixture);
+    renderViewport(activeMap, [3, 48, 4, 49]);
+    await fixture.whenStable();
+
+    expect(tileSource(activeMap)).toBe(satellite);
+    expect(host(fixture).querySelector('.ol-attribution li')?.textContent).toBe('© Satellite');
+    expect(host(fixture).querySelector('[role="alert"]')?.textContent).toContain('attribution');
+    expect(button(fixture, 'Re-enter key')).toBeDefined();
+    expect(button(fixture, 'Satellite').getAttribute('aria-pressed')).toBe('true');
+    expect(button(fixture, 'Roads').getAttribute('aria-pressed')).toBe('false');
+
+    button(fixture, 'Roads').click();
+    await settle(fixture);
+    expect(tileRequest(activeMap).searchParams.get('tilesetId')).toBe('microsoft.base.road');
+    expect(button(fixture, 'Roads').getAttribute('aria-pressed')).toBe('true');
+    expect(host(fixture).querySelector('[role="alert"]')).toBeNull();
+  });
+
+  it('hides the previous basemap when its credits have not reached the viewport of a failed switch', async () => {
+    const refreshedSatellite = Promise.withResolvers<Response>();
+    const fetchAttribution = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(Response.json({ copyrights: ['© Initial coverage'] }))
+      .mockReturnValueOnce(refreshedSatellite.promise)
+      .mockResolvedValueOnce(new Response(null, { status: 403 }));
+    vi.stubGlobal('fetch', fetchAttribution);
+    const fixture = createExample();
+    await submitKey(fixture, 'mock-key');
+    const activeMap = requireMap(fixture);
+    renderViewport(activeMap, [2, 48, 3, 49]);
+    await settle(fixture);
+
+    renderViewport(activeMap, [3, 48, 4, 49], 'moveend');
+    button(fixture, 'Roads').click();
+    await settle(fixture);
+
+    expect(activeMap.getAllLayers()).toHaveLength(0);
+    expect(host(fixture).querySelector('[role="alert"]')?.textContent).toContain('attribution');
+    refreshedSatellite.resolve(Response.json({ copyrights: ['© Satellite'] }));
+    await settle(fixture);
+    expect(activeMap.getAllLayers()).toHaveLength(0);
   });
 
   it('hides tiles when their attribution fails and reopens Paris after a new key is entered', async () => {
