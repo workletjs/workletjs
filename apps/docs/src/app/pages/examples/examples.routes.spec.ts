@@ -1,0 +1,171 @@
+import { provideNgDocTitle } from '@ng-doc/app';
+import { provideNgDocUiKitConfig } from '@ng-doc/ui-kit';
+
+import { Location } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { NavigationEnd, Router, provideRouter } from '@angular/router';
+import { RouterTestingHarness } from '@angular/router/testing';
+
+import { filter, firstValueFrom } from 'rxjs';
+
+import { APP_ROUTES } from '../../app.routes';
+
+vi.mock('@ng-doc/generated', () => ({ NG_DOC_ROUTING: [] }));
+
+describe('Examples routes', () => {
+  let harness: RouterTestingHarness;
+  let router: Router;
+
+  beforeEach(async () => {
+    TestBed.configureTestingModule({
+      providers: [
+        provideRouter(APP_ROUTES),
+        provideNgDocTitle(({ categories, page }) =>
+          [page, ...categories].filter(Boolean).join(' · '),
+        ),
+        provideNgDocUiKitConfig(),
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+    harness = await RouterTestingHarness.create();
+    router = TestBed.inject(Router);
+    router.setUpLocationChangeListener();
+  });
+
+  async function open(url: string): Promise<HTMLElement> {
+    await harness.navigateByUrl(url);
+    return harness.routeNativeElement!;
+  }
+
+  it('opens a single ordered directory with separate links for examples with the same title', async () => {
+    const page = await open('/examples');
+
+    expect(router.url).toBe('/examples');
+    expect(page.querySelector('h1')?.textContent).toBe('Examples');
+    expect(document.title).toBe('Examples');
+    expect(Array.from(page.querySelectorAll('li a'), (link) => link.getAttribute('href'))).toEqual([
+      '/examples/simple-map',
+      '/examples/image-tile-xyz',
+      '/examples/xyz-source',
+      '/examples/image-tile-xyz-esri',
+    ]);
+    expect(page.querySelector('a[href="/examples/image-tile-xyz"]')?.textContent).toContain(
+      'ImageTile',
+    );
+  });
+
+  it('restores and updates the query from an accessible search field', async () => {
+    const page = await open('/examples?q=%20iMaGeTiLe%20');
+    const search = page.querySelector<HTMLInputElement>('input[type="search"]')!;
+
+    expect(search.labels?.[0]?.textContent).toBe('Search examples');
+    expect(search.value).toBe(' iMaGeTiLe ');
+    expect(page.querySelectorAll('li a')).toHaveLength(2);
+    expect(page.textContent).not.toContain('Simple Map');
+
+    search.value = '  sIMPLE  ';
+    search.dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.parseUrl(router.url).queryParamMap.get('q')).toBe('  sIMPLE  ');
+    expect(page.querySelectorAll('li a')).toHaveLength(1);
+    expect(page.querySelector('li a')?.textContent).toContain('Simple Map');
+
+    search.value = 'No such example';
+    search.dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(page.querySelector('[role="status"]')?.textContent).toContain('No examples found');
+    expect(page.querySelectorAll('li a')).toHaveLength(0);
+
+    page.querySelector<HTMLButtonElement>('button[type="button"]')!.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe('/examples');
+    expect(search.value).toBe('');
+    expect(page.querySelectorAll('li a')).toHaveLength(4);
+  });
+
+  it('opens a shareable detail with the corresponding preview, source, and component reference', async () => {
+    const page = await open('/examples/image-tile-xyz');
+
+    expect(router.url).toBe('/examples/image-tile-xyz');
+    expect(page.querySelector('h1')?.textContent).toBe('XYZ');
+    expect(document.title).toBe('XYZ · Examples');
+    expect(page.querySelector('a[href="/components/sources/image-tile"]')?.textContent).toContain(
+      'ImageTile',
+    );
+
+    const [preview, source] = page.querySelectorAll<HTMLButtonElement>('[role="tab"]');
+    expect(preview.getAttribute('aria-selected')).toBe('true');
+    expect(page.textContent).toContain('Basic XYZ preview');
+    source.click();
+    harness.detectChanges();
+    expect(page.querySelector('pre code')?.textContent).toContain('class ImageTileExample');
+
+    const next = await open('/examples/image-tile-xyz-esri');
+    expect(next.querySelector('[role="tab"]')?.getAttribute('aria-selected')).toBe('true');
+    expect(next.textContent).toContain('Esri XYZ preview');
+    expect(next.textContent).not.toContain('Basic XYZ preview');
+  });
+
+  it('keeps an unknown example address in Examples with a link to the full directory', async () => {
+    const page = await open('/examples/missing-example');
+
+    expect(router.url).toBe('/examples/missing-example');
+    expect(page.querySelector('h1')?.textContent).toBe('Example not found');
+    expect(document.title).toBe('Example not found · Examples');
+    expect(page.querySelector('a[href="/examples"]')?.textContent).toContain('Back to examples');
+    expect(page.querySelector('ng-doc-demo')).toBeNull();
+  });
+
+  it('keeps the search context for the return link without adding it to the shared detail URL', async () => {
+    const page = await open('/examples?q=ImageTile');
+    const result = page.querySelector<HTMLAnchorElement>('a[href="/examples/image-tile-xyz"]')!;
+
+    result.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe('/examples/image-tile-xyz');
+    const back = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('a')!;
+    expect(back.textContent).toContain('Back to examples');
+    expect(back.getAttribute('href')).toBe('/examples?q=ImageTile');
+    back.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    expect(router.url).toBe('/examples?q=ImageTile');
+    expect(harness.routeNativeElement?.querySelectorAll('li a')).toHaveLength(2);
+  });
+
+  it('restores the current search when stepping back in browser history', async () => {
+    const page = await open('/examples');
+    const search = page.querySelector<HTMLInputElement>('input[type="search"]')!;
+    search.value = 'XYZ';
+    search.dispatchEvent(new Event('input'));
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    page.querySelector<HTMLAnchorElement>('li a')!.click();
+    await harness.fixture.whenStable();
+    harness.detectChanges();
+
+    const navigation = firstValueFrom(
+      router.events.pipe(filter((event) => event instanceof NavigationEnd)),
+    );
+    TestBed.inject(Location).back();
+    await navigation;
+    harness.detectChanges();
+
+    expect(router.url).toBe('/examples?q=XYZ');
+    expect(harness.routeNativeElement?.querySelector('input')?.value).toBe('XYZ');
+    expect(harness.routeNativeElement?.querySelectorAll('li a')).toHaveLength(3);
+  });
+});
