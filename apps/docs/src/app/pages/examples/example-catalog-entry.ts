@@ -4,4 +4,5 @@ export interface ExampleCatalogEntry {
   readonly componentTitle: string;
   readonly componentRoute: string;
   readonly demoKey: string;
+  readonly inputs?: Record<string, unknown>;
 }

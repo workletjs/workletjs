@@ -92,6 +92,60 @@ test('the generated catalog exposes the published example and its component docu
   ]);
 });
 
+test('separate examples retain the literal inputs of each published demo call', async (t) => {
+  const project = fixture(t);
+  addPage(project, {
+    markdown: `### City tiles
+
+<!-- example-id: city-tiles -->
+{{
+  NgDocActions.demo('WolTileExampleComponent', {
+    expanded: true,
+    inputs: {
+      center: [1, -2.5], enabled: false, label: 'City ) }} tiles',
+      settings: { minZoom: 0, 'fallback': null }
+    }
+  })
+}}
+
+### County tiles
+
+<!-- example-id: county-tiles -->
+{{ NgDocActions.demo("WolTileExampleComponent", { inputs: { center: [3, 4], enabled: true } }) }}
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 0, result.stderr);
+  const [city, county] = await project.catalog();
+  assert.equal(city.id, 'city-tiles');
+  assert.deepEqual(city.inputs, {
+    center: [1, -2.5],
+    enabled: false,
+    label: 'City ) }} tiles',
+    settings: { minZoom: 0, fallback: null },
+  });
+  assert.equal(county.id, 'county-tiles');
+  assert.deepEqual(county.inputs, { center: [3, 4], enabled: true });
+});
+
+test('dynamic input values report the location of their published demo call', (t) => {
+  const project = fixture(t);
+  addPage(project, {
+    markdown: `### Local tiles
+
+<!-- example-id: local-tiles -->
+{{ NgDocActions.demo("WolTileExampleComponent", { inputs: { zoom: initialZoom } }) }}
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /layer\/tile\/docs\/usage\.md:4: .*inputs.*static/i);
+});
+
 test('a component example keeps its ID when moved and renamed, then leaves the catalog on removal', async (t) => {
   const project = fixture(t);
   addPage(project);

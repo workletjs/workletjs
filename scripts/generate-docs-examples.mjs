@@ -84,15 +84,97 @@ function componentRoute({ file, source, declaration }, visited = new Set()) {
   return segments;
 }
 
+function readStaticInput(node, location) {
+  if (ts.isStringLiteral(node)) return node.text;
+  if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
+  if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
+  if (node.kind === ts.SyntaxKind.NullKeyword) return null;
+  if (ts.isNumericLiteral(node) && Number.isFinite(Number(node.text))) return Number(node.text);
+  if (
+    ts.isPrefixUnaryExpression(node) &&
+    node.operator === ts.SyntaxKind.MinusToken &&
+    ts.isNumericLiteral(node.operand)
+  ) {
+    return -readStaticInput(node.operand, location);
+  }
+  if (ts.isArrayLiteralExpression(node)) {
+    return node.elements.map((element) => readStaticInput(element, location));
+  }
+  if (ts.isObjectLiteralExpression(node)) {
+    return Object.fromEntries(
+      node.properties.map((property) => {
+        const name = nameOf(property);
+        if (name === undefined || name === '__proto__' || !ts.isPropertyAssignment(property)) {
+          throw new Error(`${location}: demo inputs require static property names and values`);
+        }
+        return [name, readStaticInput(property.initializer, location)];
+      }),
+    );
+  }
+  throw new Error(`${location}: demo inputs require static objects, arrays and literal values`);
+}
+
+function readDemoInputs(suffix, location) {
+  const argument = suffix.trimStart();
+  if (!argument.startsWith(',')) {
+    return;
+  }
+
+  // Use the demo call's closing parenthesis to delimit the options, even when strings contain `) }}`.
+  const text = '(' + argument.slice(1);
+  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, text);
+  let depth = 0;
+  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
+    if (token === ts.SyntaxKind.OpenParenToken) depth++;
+    if (token === ts.SyntaxKind.CloseParenToken && --depth === 0) break;
+  }
+
+  const end = scanner.getTokenEnd();
+  const source = ts.createSourceFile('demo-options.ts', text.slice(0, end), ts.ScriptTarget.Latest);
+  const [statement] = source.statements;
+  const options =
+    statement &&
+    ts.isExpressionStatement(statement) &&
+    ts.isParenthesizedExpression(statement.expression)
+      ? statement.expression.expression
+      : undefined;
+  if (
+    !options ||
+    !ts.isObjectLiteralExpression(options) ||
+    source.parseDiagnostics.length ||
+    !/^\s*-?\}\}/.test(text.slice(end)) ||
+    options.properties.some(
+      (property) => !ts.isPropertyAssignment(property) || nameOf(property) === undefined,
+    )
+  ) {
+    throw new Error(`${location}: demo options must be an object with static property names`);
+  }
+
+  const inputs = options.properties.findLast(
+    (property) => nameOf(property) === 'inputs',
+  )?.initializer;
+  if (!inputs) {
+    return;
+  }
+  if (!ts.isObjectLiteralExpression(inputs)) {
+    throw new Error(`${location}: demo inputs must be a static object`);
+  }
+  return readStaticInput(inputs, location);
+}
+
 function readExamples(file) {
-  const lines = readFileSync(file, 'utf8').split(/\r?\n/);
+  const markdown = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+  const lines = markdown.split('\n');
   const examples = [];
   let heading;
   let fence;
   let inComment = false;
   let previousLine = '';
+  let nextLineStart = 0;
 
   for (const [index, line] of lines.entries()) {
+    const lineStart = nextLineStart;
+    nextLineStart += line.length + 1;
     const fenceMarker = /^ {0,3}(\x60{3,}|~{3,})(.*)$/.exec(line);
     if (!inComment && fenceMarker) {
       const [, marker, remainder] = fenceMarker;
@@ -118,7 +200,7 @@ function readExamples(file) {
       heading = currentHeading[1].replace(/\s+#+$/, '');
     }
     if (/^ {0,3}\{\{/.test(line)) {
-      const template = lines.slice(index).join('\n');
+      const template = markdown.slice(lineStart);
       const action = /^\s*\{\{-?\s*NgDocActions\.demo\s*\(\s*/.exec(template);
       if (!action) {
         previousLine = line;
@@ -141,7 +223,8 @@ function readExamples(file) {
       if (!heading) {
         throw new Error(`${location}: missing example heading for ${demoKey}`);
       }
-      examples.push({ id, title: heading, demoKey, location });
+      const inputs = readDemoInputs(template.slice(action[0].length + call[0].length), location);
+      examples.push({ id, title: heading, demoKey, inputs, location });
     }
     if (line.trim()) {
       previousLine = line;
@@ -176,7 +259,7 @@ function discoverExamples() {
 
     for (const markdownFile of markdownFiles) {
       const markdownPath = resolve(dirname(file), literalString(markdownFile, file, 'mdFile'));
-      for (const { id, title, demoKey, location } of readExamples(markdownPath)) {
+      for (const { id, title, demoKey, inputs, location } of readExamples(markdownPath)) {
         if (!registered.has(demoKey)) {
           throw new Error(`${location}: ${demoKey} is not registered in ${file}`);
         }
@@ -189,7 +272,7 @@ function discoverExamples() {
         locations.set(id, location);
         const routePath = '/' + route.join('/');
         const componentTitle = literalString(valueOf(declaration, 'title'), file, 'title');
-        catalog.push({ id, title, componentTitle, componentRoute: routePath, demoKey });
+        catalog.push({ id, title, componentTitle, componentRoute: routePath, demoKey, inputs });
         pages.set(routePath, { file, pagePath });
       }
     }

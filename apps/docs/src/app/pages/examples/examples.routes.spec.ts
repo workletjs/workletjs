@@ -1,5 +1,6 @@
 import { provideNgDocTitle } from '@ng-doc/app';
 import { provideNgDocUiKitConfig } from '@ng-doc/ui-kit';
+import assert from 'node:assert/strict';
 
 import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
@@ -37,7 +38,19 @@ describe('Examples routes', () => {
 
   async function open(url: string): Promise<HTMLElement> {
     await harness.navigateByUrl(url);
-    return harness.routeNativeElement!;
+    return currentPage();
+  }
+
+  function currentPage(): HTMLElement {
+    const page = harness.routeNativeElement;
+    assert.ok(page, `Expected a rendered page at ${router.url}`);
+    return page;
+  }
+
+  function requiredElement<T extends Element>(parent: ParentNode, selector: string): T {
+    const element = parent.querySelector<T>(selector);
+    assert.ok(element, `Expected ${selector}`);
+    return element;
   }
 
   it('opens a single ordered directory with separate links for examples with the same title', async () => {
@@ -59,7 +72,7 @@ describe('Examples routes', () => {
 
   it('restores and updates the query from an accessible search field', async () => {
     const page = await open('/examples?q=%20iMaGeTiLe%20');
-    const search = page.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const search = requiredElement<HTMLInputElement>(page, 'input[type="search"]');
 
     expect(search.labels?.[0]?.textContent).toBe('Search examples');
     expect(search.value).toBe(' iMaGeTiLe ');
@@ -83,7 +96,7 @@ describe('Examples routes', () => {
     expect(page.querySelector('[role="status"]')?.textContent).toContain('No examples found');
     expect(page.querySelectorAll('li a')).toHaveLength(0);
 
-    page.querySelector<HTMLButtonElement>('button[type="button"]')!.click();
+    requiredElement<HTMLButtonElement>(page, 'button[type="button"]').click();
     await harness.fixture.whenStable();
     harness.detectChanges();
 
@@ -127,14 +140,14 @@ describe('Examples routes', () => {
 
   it('keeps the search context for the return link without adding it to the shared detail URL', async () => {
     const page = await open('/examples?q=ImageTile');
-    const result = page.querySelector<HTMLAnchorElement>('a[href="/examples/image-tile-xyz"]')!;
+    const result = requiredElement<HTMLAnchorElement>(page, 'a[href="/examples/image-tile-xyz"]');
 
     result.click();
     await harness.fixture.whenStable();
     harness.detectChanges();
 
     expect(router.url).toBe('/examples/image-tile-xyz');
-    const back = harness.routeNativeElement!.querySelector<HTMLAnchorElement>('a')!;
+    const back = requiredElement<HTMLAnchorElement>(currentPage(), 'a[href^="/examples?"]');
     expect(back.textContent).toContain('Back to examples');
     expect(back.getAttribute('href')).toBe('/examples?q=ImageTile');
     back.click();
@@ -147,13 +160,13 @@ describe('Examples routes', () => {
 
   it('restores the current search when stepping back in browser history', async () => {
     const page = await open('/examples');
-    const search = page.querySelector<HTMLInputElement>('input[type="search"]')!;
+    const search = requiredElement<HTMLInputElement>(page, 'input[type="search"]');
     search.value = 'XYZ';
     search.dispatchEvent(new Event('input'));
     await harness.fixture.whenStable();
     harness.detectChanges();
 
-    page.querySelector<HTMLAnchorElement>('li a')!.click();
+    requiredElement<HTMLAnchorElement>(page, 'li a').click();
     await harness.fixture.whenStable();
     harness.detectChanges();
 

@@ -11,7 +11,10 @@
     </a>
   </header>
 
-  <ng-doc-demo [componentName]="activeExample.entry.demoKey" />
+  <ng-doc-demo
+    [componentName]="activeExample.entry.demoKey"
+    [options]="{ inputs: activeExample.entry.inputs }"
+  />
 } @else {
   <h1>Example not found</h1>
 }

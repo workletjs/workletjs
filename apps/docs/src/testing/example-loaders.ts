@@ -1,13 +1,12 @@
 import type { NgDocDemoAssets } from '@ng-doc/app';
 import type { NgDocPage } from '@ng-doc/core';
 
-import { Component } from '@angular/core';
+import { Component, input } from '@angular/core';
 
-@Component({ selector: 'wol-docs-image-tile-fixture', template: 'Basic XYZ preview' })
-class ImageTileExample {}
-
-@Component({ selector: 'wol-docs-esri-fixture', template: 'Esri XYZ preview' })
-class EsriExample {}
+@Component({ selector: 'wol-docs-image-tile-fixture', template: '{{ provider() }} XYZ preview' })
+class ImageTileExample {
+  protected readonly provider = input('Basic');
+}
 
 @Component({ selector: 'wol-docs-simple-map-fixture', template: 'Simple Map preview' })
 class SimpleMapExample {}
@@ -39,7 +38,7 @@ export const EXAMPLE_LOADERS: Record<
     page: {
       title: 'ImageTile',
       mdFile: './index.md',
-      demos: { ImageTileExample, EsriExample },
+      demos: { ImageTileExample },
     },
     demoAssets: {
       ImageTileExample: [

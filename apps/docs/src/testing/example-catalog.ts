@@ -11,7 +11,8 @@ export const EXAMPLE_CATALOG = [
     title: 'XYZ Esri',
     componentTitle: 'ImageTile',
     componentRoute: '/components/sources/image-tile',
-    demoKey: 'EsriExample',
+    demoKey: 'ImageTileExample',
+    inputs: { provider: 'Esri' },
   },
   {
     id: 'simple-map',
