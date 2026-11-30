@@ -1,34 +1,64 @@
 <ng-doc-root
-  [sidebar]="!isLandingPage()"
+  [sidebar]="hasDocumentationSidebar()"
   [noWidthLimit]="isLandingPage()"
   [footerContent]="footerContent"
 >
-  <ng-doc-navbar [hamburger]="!isLandingPage()">
+  <ng-doc-navbar [hamburger]="hasDocumentationSidebar()">
     <a
       class="text-slate-800 no-underline dark:text-slate-200"
       routerLink="/"
       aria-label="Workletjs Home"
       ngDocNavbarLeft
     >
-      <h3 class="m-0 flex items-center text-2xl">
-        <img class="mr-2 h-9" src="workletjs.png" alt="workletjs" width="36" height="36" />
-        <span class="font-nunito font-extrabold">Workletjs</span>
+      <h3 class="site-wordmark m-0 flex items-center text-2xl">
+        <img class="h-9" src="workletjs.png" alt="workletjs" width="36" height="36" />
+        <span class="site-brand-name font-nunito ml-2 font-extrabold">Workletjs</span>
       </h3>
     </a>
-    <nav
-      class="[&>a]:text-ng-doc-text [&>a]:hover:text-ng-doc-heading-color [&>a[aria-current]]:text-ng-doc-primary font-ng-doc-font-family flex gap-5 text-sm font-medium [&>a]:no-underline"
-      aria-label="Primary"
-      ngDocNavbarCenter
-    >
-      <a
-        routerLink="/guides/get-started/overview"
-        [attr.aria-current]="section() === 'guides' ? 'page' : null"
-        >Guides</a
-      >
-      <a routerLink="/components" [attr.aria-current]="section() === 'components' ? 'page' : null"
-        >Components</a
-      >
+    <nav class="site-navigation desktop-site-navigation" aria-label="Primary" ngDocNavbarCenter>
+      @for (link of primaryLinks; track link.section) {
+        <a
+          [routerLink]="link.route"
+          [attr.aria-current]="section() === link.section ? 'page' : null"
+        >
+          {{ link.title }}
+        </a>
+      }
     </nav>
+    <details #siteSections class="site-sections" ngDocNavbarLeft>
+      <summary
+        #sectionsTrigger
+        aria-label="Site sections"
+        (keydown.escape)="closeSiteSections(siteSections, sectionsTrigger, $event)"
+      >
+        <span class="site-sections-label">Sections</span>
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="m6 9 6 6 6-6" />
+        </svg>
+      </summary>
+      <nav class="site-navigation site-sections-menu" aria-label="Primary">
+        @for (link of primaryLinks; track link.section) {
+          <a
+            [routerLink]="link.route"
+            [attr.aria-current]="section() === link.section ? 'page' : null"
+            (click)="closeSiteSections(siteSections, sectionsTrigger)"
+            (keydown.escape)="closeSiteSections(siteSections, sectionsTrigger, $event)"
+          >
+            {{ link.title }}
+          </a>
+        }
+      </nav>
+    </details>
     <ng-doc-theme-toggle ngDocNavbarRight />
     <a
       href="https://github.com/workletjs/workletjs"
