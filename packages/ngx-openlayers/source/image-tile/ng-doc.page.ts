@@ -2,6 +2,7 @@ import { NgDocPage } from '@ng-doc/core';
 
 import SourcesCategory from '../../ng-doc/sources/ng-doc.category';
 import {
+  WolImageTileAzureMapsExampleComponent,
   WolImageTileXYZEsriExampleComponent,
   WolImageTileXYZExampleComponent,
   WolImageTileXYZRetinaExampleComponent,
@@ -14,6 +15,7 @@ const ImageTileSourcePage: NgDocPage = {
   category: SourcesCategory,
   route: 'image-tile',
   demos: {
+    WolImageTileAzureMapsExampleComponent,
     WolImageTileXYZEsriExampleComponent,
     WolImageTileXYZExampleComponent,
     WolImageTileXYZRetinaExampleComponent,
