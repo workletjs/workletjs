@@ -3,6 +3,7 @@ import {
   Component,
   DestroyRef,
   SecurityContext,
+  computed,
   inject,
   signal,
 } from '@angular/core';
@@ -12,11 +13,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { DomSanitizer } from '@angular/platform-browser';
 
-import MapEvent from 'ol/MapEvent';
+import { ViewStateLayerStateExtent } from 'ol/View';
 import { equals } from 'ol/array';
 import { Coordinate } from 'ol/coordinate';
-import { getIntersection, isEmpty, wrapAndSliceX } from 'ol/extent';
+import { Extent, containsExtent, getIntersection, isEmpty, wrapAndSliceX } from 'ol/extent';
 import { fromLonLat, getUserProjection, transformExtent } from 'ol/proj';
+import RenderEvent from 'ol/render/Event';
+import { Attribution } from 'ol/source/Source';
 import { createXYZ } from 'ol/tilegrid';
 
 import { WolTileLayerModule } from '@workletjs/ngx-openlayers/layer/tile';
@@ -41,13 +44,13 @@ interface MapSession {
 interface AzureTileLayer {
   readonly tilesetId: TilesetId;
   readonly url: string;
-  readonly attributions: string[];
+  readonly attributions: Attribution;
   readonly viewport: Viewport;
 }
 
 interface Viewport {
-  readonly zoom: string;
-  readonly bounds: string[];
+  readonly zoom: number;
+  readonly bounds: Extent[];
 }
 
 interface MapLoadError {
@@ -57,8 +60,24 @@ interface MapLoadError {
 
 class AttributionRequestError extends Error {}
 
-function sameViewport(viewport: Viewport, previous?: Viewport): boolean {
-  return previous?.zoom === viewport.zoom && equals(previous.bounds, viewport.bounds);
+function sameViewport(viewport?: Viewport, previous?: Viewport): boolean {
+  if (!viewport || !previous) return viewport === previous;
+  return (
+    viewport.zoom === previous.zoom &&
+    viewport.bounds.length === previous.bounds.length &&
+    viewport.bounds.every((extent, index) => equals(extent, previous.bounds[index]))
+  );
+}
+
+function coversViewport(coverage?: Viewport, viewport?: Viewport): boolean {
+  return (
+    !!coverage &&
+    !!viewport &&
+    coverage.zoom === viewport.zoom &&
+    viewport.bounds.every((extent) =>
+      coverage.bounds.some((bound) => containsExtent(bound, extent)),
+    )
+  );
 }
 
 function azureUrl(
@@ -111,14 +130,12 @@ function azureUrl(
           }
           <button matButton="outlined" type="button" (click)="reenterKey()">Re-enter key</button>
         </div>
-      } @else if (!layers().length) {
-        <p class="mb-3" role="status">Loading Azure Maps…</p>
       }
       <wol-map
         class="h-96"
         tabindex="0"
-        (wolPostRender)="loadInitialViewport($event)"
-        (wolMoveEnd)="updateViewport($event)"
+        (wolPreCompose)="prepareFrame($event)"
+        (wolMoveEnd)="refreshAttribution()"
       >
         <wol-view
           [wolCenter]="activeSession.center"
@@ -140,6 +157,9 @@ function azureUrl(
           </wol-tile-layer>
         }
       </wol-map>
+      @if (!error() && loading()) {
+        <p class="mt-3" role="status">Loading Azure Maps…</p>
+      }
     } @else {
       <form class="flex flex-wrap items-center gap-3" (submit)="showMap($event, keyInput)">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
@@ -166,6 +186,8 @@ function azureUrl(
   `,
 })
 export class WolImageTileAzureMapsExampleComponent {
+  private readonly viewport = signal<Viewport | undefined>(undefined, { equal: sameViewport });
+
   protected readonly basemaps = basemaps;
   protected readonly tileGrid = createXYZ({ minZoom: 1, maxZoom: 19, tileSize });
   protected readonly enteredKey = new FormControl('', { nonNullable: true });
@@ -173,9 +195,12 @@ export class WolImageTileAzureMapsExampleComponent {
   protected readonly selectedTileset = signal<TilesetId>(basemaps[0].tilesetId);
   protected readonly layers = signal<AzureTileLayer[]>([]);
   protected readonly error = signal<MapLoadError | null>(null);
+  protected readonly loading = computed(
+    () => !coversViewport(this.layers()[0]?.viewport, this.viewport()),
+  );
 
   private readonly sanitizer = inject(DomSanitizer);
-  private viewport?: Viewport;
+  private requestedViewport?: Viewport;
   private attributionRequest?: AbortController;
 
   constructor() {
@@ -201,19 +226,22 @@ export class WolImageTileAzureMapsExampleComponent {
   protected selectBasemap(tilesetId: TilesetId): void {
     if (this.selectedTileset() === tilesetId) return;
     this.selectedTileset.set(tilesetId);
-    if (this.viewport) void this.loadViewport(this.viewport);
+    const viewport = this.viewport();
+    if (viewport) void this.loadViewport(viewport);
   }
 
   protected retryAttribution(): void {
     const tilesetId = this.error()?.retryTilesetId;
-    if (!tilesetId || !this.viewport) return;
+    const viewport = this.viewport();
+    if (!tilesetId || !viewport) return;
     this.selectedTileset.set(tilesetId);
-    void this.loadViewport(this.viewport);
+    void this.loadViewport(viewport);
   }
 
   protected reenterKey(): void {
     this.attributionRequest?.abort();
-    this.viewport = undefined;
+    this.viewport.set(undefined);
+    this.requestedViewport = undefined;
     this.layers.set([]);
     this.selectedTileset.set(basemaps[0].tilesetId);
     this.error.set(null);
@@ -224,25 +252,39 @@ export class WolImageTileAzureMapsExampleComponent {
     if (!this.error()) this.error.set({ message: 'Some Azure Maps tiles could not be loaded.' });
   }
 
-  protected loadInitialViewport(event: MapEvent): void {
-    if (!this.viewport) this.updateViewport(event);
-  }
-
-  protected updateViewport(event: MapEvent): void {
+  protected prepareFrame(event: RenderEvent): void {
     const frameState = event.frameState;
     if (!frameState?.extent) return;
+    const { viewState, layerStatesArray } = frameState;
+    const view = { extent: frameState.extent, viewState, layerStatesArray };
+    const firstViewport = !this.viewport();
+    const viewport = this.readViewport(view);
+    this.viewport.set(viewport);
+
+    // Check the credits bound to each source before OpenLayers draws this frame.
+    for (const layerState of layerStatesArray) {
+      layerState.visible &&= layerState.layer.getAttributions(view).length > 0;
+    }
+
+    if (firstViewport && viewport) void this.loadViewport(viewport);
+  }
+
+  protected refreshAttribution(): void {
+    const viewport = this.viewport();
+    if (viewport && !sameViewport(viewport, this.requestedViewport)) {
+      void this.loadViewport(viewport);
+    }
+  }
+
+  private readViewport(frameState: ViewStateLayerStateExtent): Viewport | undefined {
     const { extent, viewState } = frameState;
     const { projection } = viewState;
     const bounds = wrapAndSliceX(extent.slice(), projection)
       .map((slice) => getIntersection(slice, projection.getExtent()))
       .filter((slice) => !isEmpty(slice))
-      .map((slice) => transformExtent(slice, projection, 'EPSG:4326').join(','));
-    const zoom = String(this.tileGrid.getZForResolution(viewState.resolution));
-    const viewport = { zoom, bounds };
-    if (!bounds.length || sameViewport(viewport, this.viewport)) return;
-
-    this.viewport = viewport;
-    void this.loadViewport(viewport);
+      .map((slice) => transformExtent(slice, projection, 'EPSG:4326'));
+    const zoom = this.tileGrid.getZForResolution(viewState.resolution);
+    return bounds.length ? { zoom, bounds } : undefined;
   }
 
   private async loadViewport(viewport: Viewport): Promise<void> {
@@ -254,12 +296,17 @@ export class WolImageTileAzureMapsExampleComponent {
     this.attributionRequest?.abort();
     const controller = new AbortController();
     this.attributionRequest = controller;
+    this.requestedViewport = viewport;
     const { signal } = controller;
 
     try {
       const results = await Promise.all(
-        bounds.map(async (bounds) => {
-          const response = await fetch(azureUrl('attribution', key, tilesetId, { zoom, bounds }), {
+        bounds.map(async (extent) => {
+          const url = azureUrl('attribution', key, tilesetId, {
+            zoom: String(zoom),
+            bounds: extent.join(','),
+          });
+          const response = await fetch(url, {
             signal,
             credentials: 'omit',
             referrerPolicy: 'no-referrer',
@@ -282,7 +329,7 @@ export class WolImageTileAzureMapsExampleComponent {
           return result.copyrights as unknown[];
         }),
       );
-      if (signal.aborted) return;
+      if (signal.aborted || !coversViewport(viewport, this.viewport())) return;
 
       const credits = results
         .flat()
@@ -294,7 +341,6 @@ export class WolImageTileAzureMapsExampleComponent {
 
       const [currentLayer] = this.layers();
       const sameTileset = currentLayer?.tilesetId === tilesetId;
-      const sameCredits = sameTileset && equals(currentLayer.attributions, attributions);
       if (!sameTileset) this.error.set(null);
       this.layers.set([
         {
@@ -302,18 +348,21 @@ export class WolImageTileAzureMapsExampleComponent {
           url: sameTileset
             ? currentLayer.url
             : `${azureUrl('tile', key, tilesetId, { tileSize: String(tileSize) })}&zoom={z}&x={x}&y={y}`,
-          attributions: sameCredits ? currentLayer.attributions : attributions,
+          attributions: (frameState) =>
+            coversViewport(viewport, this.readViewport(frameState)) ? attributions : [],
           viewport,
         },
       ]);
     } catch (error) {
       if (signal.aborted) return;
       controller.abort();
+      const currentViewport = this.viewport();
+      if (!coversViewport(viewport, currentViewport)) return;
       const [currentLayer] = this.layers();
       if (
         currentLayer &&
         currentLayer.tilesetId !== tilesetId &&
-        sameViewport(viewport, currentLayer.viewport)
+        coversViewport(currentLayer.viewport, currentViewport)
       ) {
         this.selectedTileset.set(currentLayer.tilesetId);
       } else {
@@ -327,7 +376,10 @@ export class WolImageTileAzureMapsExampleComponent {
         retryTilesetId: tilesetId,
       });
     } finally {
-      if (this.attributionRequest === controller) this.attributionRequest = undefined;
+      if (this.attributionRequest === controller) {
+        this.attributionRequest = undefined;
+        if (!coversViewport(viewport, this.viewport())) this.requestedViewport = undefined;
+      }
     }
   }
 }

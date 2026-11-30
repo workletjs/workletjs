@@ -14,6 +14,7 @@ import {
   transformExtent,
   useGeographic,
 } from 'ol/proj';
+import RenderEvent from 'ol/render/Event';
 import ImageTile from 'ol/source/ImageTile';
 import { TileSourceEvent } from 'ol/source/Tile';
 
@@ -63,10 +64,15 @@ async function submitKey(fixture: Fixture, key: string): Promise<void> {
   await fixture.whenStable();
 }
 
-function renderViewport(map: Map, bounds: Extent, type = 'postrender'): void {
+function renderViewport(map: Map, bounds: Extent, type = 'postrender'): FrameState {
   const viewState = map.getView().getState();
   const extent = transformExtent(bounds, 'EPSG:4326', viewState.projection);
-  map.dispatchEvent(new MapEvent(type, map, { extent, viewState } as FrameState));
+  const layerStatesArray = map.getLayerGroup().getLayerStatesArray();
+  const frameState = { extent, viewState, layerStatesArray } as FrameState;
+  map.dispatchEvent(new RenderEvent('precompose', undefined, frameState));
+  if (type === 'moveend') map.dispatchEvent(new MapEvent(type, map, frameState));
+  map.dispatchEvent(new MapEvent('postrender', map, frameState));
+  return frameState;
 }
 
 function button(fixture: Fixture, label: string): HTMLButtonElement {
@@ -179,6 +185,7 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
     const emptyFrame = { extent: null, viewState: activeMap.getView().getState() } as FrameState;
     const reportError = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     try {
+      activeMap.dispatchEvent(new RenderEvent('precompose', undefined, emptyFrame));
       activeMap.dispatchEvent(new MapEvent('postrender', activeMap, emptyFrame));
       expect(reportError).not.toHaveBeenCalled();
     } finally {
@@ -222,6 +229,83 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
       y: '1409',
     });
   });
+
+  it('ignores the first attribution response if the map has already moved outside its bounds', async () => {
+    const paris = Promise.withResolvers<Response>();
+    const fetchAttribution = vi
+      .fn<typeof fetch>()
+      .mockReturnValueOnce(paris.promise)
+      .mockResolvedValueOnce(Response.json({ copyrights: ['© Refreshed Paris'] }));
+    vi.stubGlobal('fetch', fetchAttribution);
+    const fixture = createExample();
+    await submitKey(fixture, 'mock-key');
+    const activeMap = requireMap(fixture);
+    const parisBounds = [2, 48, 3, 49];
+    renderViewport(activeMap, parisBounds);
+
+    activeMap.getView().setCenter(fromLonLat([10, 45]));
+    renderViewport(activeMap, [9, 44, 11, 46]);
+    expect(fetchAttribution).toHaveBeenCalledTimes(1);
+    paris.resolve(Response.json({ copyrights: ['© Paris'] }));
+    await settle(fixture);
+    expect(activeMap.getAllLayers().length).toBe(0);
+
+    activeMap.getView().setCenter(fromLonLat([2.35, 48.85]));
+    renderViewport(activeMap, parisBounds, 'moveend');
+    await settle(fixture);
+    const frame = renderViewport(activeMap, parisBounds);
+    await fixture.whenStable();
+    expect(fetchAttribution).toHaveBeenCalledTimes(2);
+    expect(frame.layerStatesArray[0]?.visible).toBe(true);
+    expect(host(fixture).querySelector('.ol-attribution li')?.textContent).toBe(
+      '© Refreshed Paris',
+    );
+  });
+
+  it.each([
+    { change: 'bounds', bounds: [9, 44, 11, 46], zoom: 12 },
+    { change: 'tile zoom', bounds: [2, 48, 3, 49], zoom: 13 },
+  ])(
+    'hides the tiles and credits while attribution for the new $change is pending',
+    async ({ bounds, zoom }) => {
+      const updated = Promise.withResolvers<Response>();
+      const fetchAttribution = vi
+        .fn<typeof fetch>()
+        .mockResolvedValueOnce(Response.json({ copyrights: ['© Initial credit'] }))
+        .mockReturnValueOnce(updated.promise);
+      vi.stubGlobal('fetch', fetchAttribution);
+      const fixture = createExample();
+      await submitKey(fixture, 'mock-key');
+      const activeMap = requireMap(fixture);
+      renderViewport(activeMap, [2, 48, 3, 49]);
+      await settle(fixture);
+      const source = tileSource(activeMap);
+      const covered = renderViewport(activeMap, [2.1, 48.1, 2.9, 48.9]);
+      expect(covered.layerStatesArray[0]?.visible).toBe(true);
+
+      activeMap.getView().setZoom(zoom);
+      const moving = renderViewport(activeMap, bounds);
+      expect(moving.layerStatesArray[0]?.visible).toBe(false);
+      expect(fetchAttribution).toHaveBeenCalledTimes(1);
+
+      renderViewport(activeMap, bounds, 'moveend');
+      await settle(fixture);
+      expect(fetchAttribution).toHaveBeenCalledTimes(2);
+      expect(host(fixture).querySelector('.ol-attribution li')).toBeNull();
+      expect(host(fixture).querySelector('[role="status"]')?.textContent).toContain('Loading');
+
+      updated.resolve(Response.json({ copyrights: ['© Updated credit'] }));
+      await vi.waitFor(async () => {
+        await settle(fixture);
+        const refreshed = renderViewport(activeMap, bounds);
+        expect(refreshed.layerStatesArray[0]?.visible).toBe(true);
+      });
+      expect(host(fixture).querySelector('.ol-attribution li')?.textContent).toBe(
+        '© Updated credit',
+      );
+      expect(tileSource(activeMap)).toBe(source);
+    },
+  );
 
   it('uses the current viewport when refreshing attribution and switching between all three styles', async () => {
     const fetchAttribution = vi.fn<typeof fetch>().mockImplementation(async (input) => {
