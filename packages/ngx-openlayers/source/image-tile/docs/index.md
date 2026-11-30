@@ -31,9 +31,13 @@ renders them at 256 by 256 pixels.
 Enter your own Azure Maps subscription key to view the Satellite, Roads, and Dark raster basemaps.
 The example requests copyright attribution for the active tileset and visible area.
 
-Get a subscription key from your Azure Maps account by following the
-[Azure Maps quickstart](https://learn.microsoft.com/en-us/azure/azure-maps/quick-demo-map-app). If
-your account restricts cross-origin requests, add this site's origin to the allowed origins in your
+In the Azure portal, open your Azure Maps account and copy the **Primary Key** or **Secondary Key**
+under **Authentication**. See the
+[Azure Maps quickstart](https://learn.microsoft.com/en-us/azure/azure-maps/quick-demo-map-app).
+
+If the browser reports a connection error, check that your network or proxy can reach
+`atlas.microsoft.com`, then select **Retry** to continue with the current key. If your account
+restricts cross-origin requests, add this site's origin to the allowed origins in your
 [Azure Maps CORS settings](https://learn.microsoft.com/en-us/azure/azure-maps/azure-maps-authentication#cross-origin-resource-sharing-cors).
 
 {{ NgDocActions.demo("WolImageTileAzureMapsExampleComponent") }}
