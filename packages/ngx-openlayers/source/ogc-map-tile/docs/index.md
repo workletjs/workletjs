@@ -15,12 +15,16 @@ supporting the `wolCollections` property, the service must conform to the collec
 The [OGC API – Tiles](https://ogcapi.ogc.org/tiles/) specification describes how a service can
 provide map tiles.
 
+<!-- example-id: ogc-map-tiles -->
+
 {{ NgDocActions.demo("WolOGCMapTilesExampleComponent") }}
 
 ### OGC Map Tiles (Geographic)
 
 The [OGC API – Tiles](https://ogcapi.ogc.org/tiles/) specification describes how a service can
 provide map tiles.
+
+<!-- example-id: ogc-map-tiles-geographic -->
 
 {{ NgDocActions.demo("WolOGCMapTilesGeographicExampleComponent") }}
 

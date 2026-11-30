@@ -22,6 +22,8 @@ When the Bing Maps tile service doesn't have tiles for a given resolution and re
 placeholder tiles by default for `Aerial` and `OrdnanceSurvey` styles. Set `wolPlaceholderTiles` to
 `false` before creating the source to suppress those placeholders.
 
+<!-- example-id: bing-maps -->
+
 {{ NgDocActions.demo("WolBingMapsExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/bing-maps/bing-maps-source.component.ts#WolBingMapsSourceComponent") }}

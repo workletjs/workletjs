@@ -16,6 +16,8 @@ automatically calculates the map's `pixelRatio` and sends an additional
 [MAP_RESOLUTION](https://mapserver.org/ogc/wms_server.html#vendor-specific-wms-parameters) parameter
 to MapServer to ensure fonts and symbols render correctly.
 
+<!-- example-id: map-server-wms -->
+
 {{ NgDocActions.demo("WolMapServerWMSExampleComponent") }}
 
 ### WMS loader with SVG format
@@ -24,6 +26,8 @@ The Image source can be configured with service specific loaders. By default, th
 image as decoded `ImageBitmap`. When using the `ol/source/Image.load()` function instead, SVG images
 will scale during zooming, because they will be used as `HTMLImageElement` directly instead of an
 `ImageBitmap`.
+
+<!-- example-id: wms-image-svg -->
 
 {{ NgDocActions.demo("WolWMSImageSVGExampleComponent") }}
 

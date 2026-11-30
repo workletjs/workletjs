@@ -21,6 +21,8 @@ component.
 
 The `KeyboardPan` interaction component is only activated when the `wol-map` element is focused.
 
+<!-- example-id: keyboard-pan-interaction -->
+
 {{ NgDocActions.demo("WolKeyboardPanInteractionExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/interaction/keyboard-pan/keyboard-pan-interaction.component.ts#WolKeyboardPanInteractionComponent") }}

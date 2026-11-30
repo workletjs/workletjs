@@ -14,6 +14,8 @@ also reflected in the URL. Reloading the page restores the map view state. The i
 be used to track other parts of your application state. For example, toggling the checkbox below
 updates the URL. Navigating back through history will also update the state of the checkbox.
 
+<!-- example-id: link-interaction -->
+
 {{ NgDocActions.demo("WolLinkInteractionExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/interaction/link/link-interaction.component.ts#WolLinkInteractionComponent") }}

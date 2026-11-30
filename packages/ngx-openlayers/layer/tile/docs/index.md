@@ -24,6 +24,8 @@ It should be used together with tiled source components like `wol-source-xyz`, `
 The map on the top preloads low resolution tiles. The map on the bottom does not use any preloading.
 Try zooming out and panning to see the difference.
 
+<!-- example-id: preload-tiles -->
+
 {{ NgDocActions.demo("WolPreloadTilesExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/layer/tile/tile-layer.component.ts#WolTileLayerComponent") }}

@@ -21,12 +21,16 @@ fetched. This can be used to get the image projection information along with the
 center coordinates. The `transform()` function is used to transform the source imagery center
 coordinate when updating the view.
 
+<!-- example-id: geo-tiff-reprojection -->
+
 {{ NgDocActions.demo("WolGeoTIFFReprojectionExampleComponent") }}
 
 ### GeoTIFF with Overviews
 
 In some cases, a GeoTIFF may have external overviews. This example uses the `overviews` property to
 provide URL for a file containing external overviews.
+
+<!-- example-id: geo-tiff-with-overviews -->
 
 {{ NgDocActions.demo("WolGeoTIFFWithOverviewsExampleComponent") }}
 
@@ -35,12 +39,16 @@ provide URL for a file containing external overviews.
 Tiled data from a Cloud Optimized GeoTIFF (COG) can be rendered as a layer. In this example, a
 single 3-band GeoTIFF is used to render RGB data.
 
+<!-- example-id: cloud-optimized-geo-tiff -->
+
 {{ NgDocActions.demo("WolCloudOptimizedGeoTIFFExampleComponent") }}
 
 ### Cloud Optimized GeoTIFF (COG) from a Blob
 
 Tiled data from a Cloud Optimized GeoTIFF (COG) can be rendered as a layer. In this example, a
 single 3-band GeoTIFF is used to render RGB data from a Blob.
+
+<!-- example-id: cog-blob -->
 
 {{ NgDocActions.demo("WolCOGBlobExampleComponent") }}
 
@@ -51,6 +59,8 @@ Normalized Difference Water Index (NDWI) from two cloud-optimized Sentinel 2 Geo
 resolution and red and a near infrared bands, and one with 60 m resolution and a short wave infrared
 channel. The NDVI is shown as green, the NDWI as blue. The 4th band is the alpha band, which gets
 added when a source has a `nodata` value configured.
+
+<!-- example-id: cog-math-multi-source -->
 
 {{ NgDocActions.demo("WolCOGMathMultiSourceExampleComponent") }}
 

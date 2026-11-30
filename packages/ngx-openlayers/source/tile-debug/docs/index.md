@@ -13,6 +13,8 @@ tile grid/projection along with the coordinates for each tile. See
 The black grid tiles are generated on the client with an HTML5 canvas. The displayed tile
 coordinates are the XYZ tile coordinates.
 
+<!-- example-id: canvas-tiles -->
+
 {{ NgDocActions.demo("WolCanvasTilesExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/tile-debug/tile-debug-source.component.ts#WolTileDebugSourceComponent") }}

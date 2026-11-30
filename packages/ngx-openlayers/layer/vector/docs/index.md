@@ -21,6 +21,8 @@ which renders vector features client-side with full style fidelity.
 The countries are loaded from a GeoJSON file. Information about countries is shown on hover and
 click.
 
+<!-- example-id: vector-layer -->
+
 {{ NgDocActions.demo("WolVectorLayerExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/layer/vector/vector-layer.component.ts#WolVectorLayerComponent") }}

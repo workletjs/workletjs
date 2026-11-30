@@ -15,6 +15,8 @@ And this interaction is not included in the default interactions.
 
 `Shift+Drag` to rotate and zoom the map around its center.
 
+<!-- example-id: drag-rotate-and-zoom -->
+
 {{ NgDocActions.demo("WolDragRotateAndZoomExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/interaction/drag-rotate-and-zoom/drag-rotate-and-zoom-interaction.component.ts#WolDragRotateAndZoomInteractionComponent") }}

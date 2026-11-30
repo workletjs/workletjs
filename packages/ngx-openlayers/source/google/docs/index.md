@@ -30,6 +30,8 @@ the [Google logo](https://developers.google.com/maps/documentation/tile/policies
 bottom-left corner of the map. You can add the logo as a static image by using a custom OpenLayers
 control, as shown in the example below.
 
+<!-- example-id: google-maps -->
+
 {{ NgDocActions.demo("WolGoogleMapsExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/google/google-source.component.ts#WolGoogleSourceComponent") }}

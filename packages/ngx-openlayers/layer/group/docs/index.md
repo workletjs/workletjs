@@ -24,6 +24,8 @@ when the group or its collection changes. Must be used inside a `wol-map`,
 
 Example of a map with layer group.
 
+<!-- example-id: layer-groups -->
+
 {{ NgDocActions.demo("WolLayerGroupsExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/layer/group/layer-group.component.ts#WolLayerGroupComponent") }}

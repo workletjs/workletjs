@@ -12,6 +12,8 @@ types, or if not all geometries should be considered for clustering, a custom
 
 This example shows how to do clustering on point features.
 
+<!-- example-id: clustered-features -->
+
 {{ NgDocActions.demo("WolClusteredFeaturesExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/cluster/cluster-source.component.ts#WolClusterSourceComponent") }}
