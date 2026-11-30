@@ -129,6 +129,26 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
     expect(view.getMaxZoom()).toBe(19);
   });
 
+  it('keeps keyboard focus on the key field when a browser error is submitted as the key', async () => {
+    const fetchAttribution = vi.fn<typeof fetch>();
+    vi.stubGlobal('fetch', fetchAttribution);
+    const fixture = createExample();
+
+    await submitKey(fixture, ' net::ERR_CONNECTION_CLOSED ');
+
+    expect(map(fixture)).toBeUndefined();
+    expect(fetchAttribution).not.toHaveBeenCalled();
+    const input = host(fixture).querySelector('input');
+    expect(input).toBe(document.activeElement);
+    expect(input?.getAttribute('aria-invalid')).toBe('true');
+    const hint = document.getElementById(input?.getAttribute('aria-describedby') ?? '');
+    expect(hint?.textContent).toContain('Primary Key or Secondary Key');
+
+    await submitKey(fixture, 'mock-key');
+    expect(map(fixture)).toBeDefined();
+    expect(host(fixture).textContent).not.toContain('Primary Key or Secondary Key');
+  });
+
   it('opens Paris when another map example has enabled geographic coordinates', async () => {
     const previousProjection = getUserProjection();
     const fetchAttribution = vi.fn<typeof fetch>();
@@ -342,7 +362,7 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
     expect(button(fixture, 'Satellite').getAttribute('aria-pressed')).toBe('true');
     expect(button(fixture, 'Roads').getAttribute('aria-pressed')).toBe('false');
 
-    button(fixture, 'Roads').click();
+    button(fixture, 'Retry').click();
     await settle(fixture);
     expect(tileRequest(activeMap).searchParams.get('tilesetId')).toBe('microsoft.base.road');
     expect(button(fixture, 'Roads').getAttribute('aria-pressed')).toBe('true');
@@ -372,6 +392,68 @@ describe('WolImageTileAzureMapsExampleComponent', () => {
     refreshedSatellite.resolve(Response.json({ copyrights: ['© Satellite'] }));
     await settle(fixture);
     expect(activeMap.getAllLayers()).toHaveLength(0);
+  });
+
+  it.each([
+    {
+      failure: 'a connection error',
+      request: () => Promise.reject(new TypeError('Failed to fetch')),
+      message: /could not reach atlas\.microsoft\.com.*network or proxy/i,
+    },
+    {
+      failure: 'an authorization response',
+      request: async () => new Response(null, { status: 401 }),
+      message: /HTTP 401.*subscription key/i,
+    },
+    {
+      failure: 'an unavailable service',
+      request: async () => new Response(null, { status: 503 }),
+      message: /Azure Maps.*HTTP 503/i,
+    },
+  ])('shows actionable attribution feedback for $failure', async ({ request, message }) => {
+    vi.stubGlobal('fetch', vi.fn<typeof fetch>().mockImplementation(request));
+    const fixture = createExample();
+    await submitKey(fixture, 'mock-key');
+    const activeMap = requireMap(fixture);
+    renderViewport(activeMap, [2, 48, 3, 49]);
+    await settle(fixture);
+
+    expect(activeMap.getAllLayers()).toHaveLength(0);
+    expect(host(fixture).querySelector('[role="alert"]')?.textContent).toMatch(message);
+    expect(button(fixture, 'Re-enter key')).toBeDefined();
+  });
+
+  it('retries attribution at the same viewport with the current key after a connection failure', async () => {
+    const attribution = Promise.withResolvers<Response>();
+    const fetchAttribution = vi
+      .fn<typeof fetch>()
+      .mockRejectedValueOnce(new TypeError('Failed to fetch'))
+      .mockReturnValueOnce(attribution.promise);
+    vi.stubGlobal('fetch', fetchAttribution);
+    const fixture = createExample();
+    await submitKey(fixture, 'mock-key');
+    const activeMap = requireMap(fixture);
+    renderViewport(activeMap, [2, 48, 3, 49]);
+    await settle(fixture);
+    const originalRequest = fetchAttribution.mock.lastCall?.[0];
+
+    button(fixture, 'Retry').click();
+    fixture.detectChanges();
+    expect(fetchAttribution).toHaveBeenCalledTimes(2);
+    expect(fetchAttribution.mock.lastCall?.[0]).toBe(originalRequest);
+    expect(host(fixture).querySelector('[role="status"]')?.textContent).toContain('Loading');
+    expect(activeMap.getAllLayers()).toHaveLength(0);
+
+    attribution.resolve(Response.json({ copyrights: ['© Satellite'] }));
+    await vi.waitFor(async () => {
+      await settle(fixture);
+      expect(activeMap.getAllLayers()).toHaveLength(1);
+    });
+
+    expect(map(fixture)).toBe(activeMap);
+    expect(tileRequest(activeMap).searchParams.get('subscription-key')).toBe('mock-key');
+    expect(host(fixture).querySelector('[role="alert"]')).toBeNull();
+    expect(host(fixture).querySelector('[role="status"]')).toBeNull();
   });
 
   it('hides tiles when their attribution fails and reopens Paris after a new key is entered', async () => {

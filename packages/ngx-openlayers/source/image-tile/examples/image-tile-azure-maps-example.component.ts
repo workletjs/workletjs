@@ -6,6 +6,7 @@ import {
   inject,
   signal,
 } from '@angular/core';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
@@ -49,6 +50,13 @@ interface Viewport {
   readonly bounds: string[];
 }
 
+interface MapLoadError {
+  readonly message: string;
+  readonly retryTilesetId?: TilesetId;
+}
+
+class AttributionRequestError extends Error {}
+
 function sameViewport(viewport: Viewport, previous?: Viewport): boolean {
   return previous?.zoom === viewport.zoom && equals(previous.bounds, viewport.bounds);
 }
@@ -72,6 +80,7 @@ function azureUrl(
   selector: 'wol-image-tile-azure-maps-example',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    ReactiveFormsModule,
     MatButtonModule,
     MatFormFieldModule,
     MatInputModule,
@@ -94,11 +103,16 @@ function azureUrl(
           </button>
         }
       </div>
-      @if (error(); as message) {
+      @if (error(); as failure) {
         <div class="mb-3 flex flex-wrap items-center gap-3">
-          <p role="alert">{{ message }}</p>
+          <p role="alert">{{ failure.message }}</p>
+          @if (failure.retryTilesetId) {
+            <button matButton="outlined" type="button" (click)="retryAttribution()">Retry</button>
+          }
           <button matButton="outlined" type="button" (click)="reenterKey()">Re-enter key</button>
         </div>
+      } @else if (!layers().length) {
+        <p class="mb-3" role="status">Loading Azure Maps…</p>
       }
       <wol-map
         class="h-96"
@@ -127,7 +141,7 @@ function azureUrl(
         }
       </wol-map>
     } @else {
-      <form class="flex flex-wrap items-center gap-3" (submit)="showMap($event)">
+      <form class="flex flex-wrap items-center gap-3" (submit)="showMap($event, keyInput)">
         <mat-form-field appearance="outline" subscriptSizing="dynamic">
           <mat-label>Azure Maps subscription key</mat-label>
           <input
@@ -136,10 +150,17 @@ function azureUrl(
             type="password"
             autocomplete="off"
             required
-            (input)="enteredKey.set(keyInput.value)"
+            [formControl]="enteredKey"
           />
+          @if (enteredKey.hasError('browserDiagnostic')) {
+            <mat-error
+              >Copy the Primary Key or Secondary Key from your Azure Maps account.</mat-error
+            >
+          }
         </mat-form-field>
-        <button matButton="filled" type="submit" [disabled]="!enteredKey().trim()">Show map</button>
+        <button matButton="filled" type="submit" [disabled]="!enteredKey.value.trim()">
+          Show map
+        </button>
       </form>
     }
   `,
@@ -147,11 +168,11 @@ function azureUrl(
 export class WolImageTileAzureMapsExampleComponent {
   protected readonly basemaps = basemaps;
   protected readonly tileGrid = createXYZ({ minZoom: 1, maxZoom: 19, tileSize });
-  protected readonly enteredKey = signal('');
+  protected readonly enteredKey = new FormControl('', { nonNullable: true });
   protected readonly session = signal<MapSession | null>(null);
   protected readonly selectedTileset = signal<TilesetId>(basemaps[0].tilesetId);
   protected readonly layers = signal<AzureTileLayer[]>([]);
-  protected readonly error = signal<string | null>(null);
+  protected readonly error = signal<MapLoadError | null>(null);
 
   private readonly sanitizer = inject(DomSanitizer);
   private viewport?: Viewport;
@@ -161,20 +182,33 @@ export class WolImageTileAzureMapsExampleComponent {
     inject(DestroyRef).onDestroy(() => this.attributionRequest?.abort());
   }
 
-  protected showMap(event: Event): void {
+  protected showMap(event: Event, input: HTMLInputElement): void {
     event.preventDefault();
-    const key = this.enteredKey().trim();
-    if (key) {
-      const center = fromLonLat([2.35, 48.85], getUserProjection() ?? 'EPSG:3857');
-      this.session.set({ key, center });
-      this.enteredKey.set('');
+    const key = this.enteredKey.value.trim();
+    if (!key) return;
+    if (/^net::ERR_[A-Z0-9_]+$/.test(key)) {
+      this.enteredKey.setErrors({ browserDiagnostic: true });
+      this.enteredKey.markAsTouched();
+      input.focus();
+      return;
     }
+
+    const center = fromLonLat([2.35, 48.85], getUserProjection() ?? 'EPSG:3857');
+    this.session.set({ key, center });
+    this.enteredKey.reset();
   }
 
   protected selectBasemap(tilesetId: TilesetId): void {
     if (this.selectedTileset() === tilesetId) return;
     this.selectedTileset.set(tilesetId);
     if (this.viewport) void this.loadViewport(this.viewport);
+  }
+
+  protected retryAttribution(): void {
+    const tilesetId = this.error()?.retryTilesetId;
+    if (!tilesetId || !this.viewport) return;
+    this.selectedTileset.set(tilesetId);
+    void this.loadViewport(this.viewport);
   }
 
   protected reenterKey(): void {
@@ -187,7 +221,7 @@ export class WolImageTileAzureMapsExampleComponent {
   }
 
   protected showTileError(): void {
-    if (!this.error()) this.error.set('Some Azure Maps tiles could not be loaded.');
+    if (!this.error()) this.error.set({ message: 'Some Azure Maps tiles could not be loaded.' });
   }
 
   protected loadInitialViewport(event: MapEvent): void {
@@ -216,6 +250,7 @@ export class WolImageTileAzureMapsExampleComponent {
     if (!key) return;
     const { zoom, bounds } = viewport;
     const tilesetId = this.selectedTileset();
+    if (this.error()?.retryTilesetId) this.error.set(null);
     this.attributionRequest?.abort();
     const controller = new AbortController();
     this.attributionRequest = controller;
@@ -228,8 +263,19 @@ export class WolImageTileAzureMapsExampleComponent {
             signal,
             credentials: 'omit',
             referrerPolicy: 'no-referrer',
-          });
-          if (!response.ok) throw new Error('Attribution request failed.');
+          }).catch(() => null);
+          if (!response) {
+            throw new AttributionRequestError(
+              'Could not reach atlas.microsoft.com for map attribution. Check your network or proxy, then retry. If your Azure Maps account restricts CORS, check the allowed origins.',
+            );
+          }
+          if (!response.ok) {
+            const message = `Azure Maps returned HTTP ${response.status} while loading map attribution.`;
+            const denied = response.status === 401 || response.status === 403;
+            throw new AttributionRequestError(
+              denied ? `${message} Check your subscription key and allowed origins.` : message,
+            );
+          }
 
           const result: { copyrights?: unknown } | null = await response.json();
           if (!Array.isArray(result?.copyrights)) throw new Error('Invalid attribution response.');
@@ -260,7 +306,7 @@ export class WolImageTileAzureMapsExampleComponent {
           viewport,
         },
       ]);
-    } catch {
+    } catch (error) {
       if (signal.aborted) return;
       controller.abort();
       const [currentLayer] = this.layers();
@@ -273,9 +319,13 @@ export class WolImageTileAzureMapsExampleComponent {
       } else {
         this.layers.set([]);
       }
-      this.error.set(
-        'Unable to load Azure Maps attribution. Check your subscription key and allowed origins.',
-      );
+      this.error.set({
+        message:
+          error instanceof AttributionRequestError
+            ? error.message
+            : 'Unable to load Azure Maps attribution.',
+        retryTilesetId: tilesetId,
+      });
     } finally {
       if (this.attributionRequest === controller) this.attributionRequest = undefined;
     }
