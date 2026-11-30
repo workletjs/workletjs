@@ -15,6 +15,8 @@ If underlying map service is not using labels, take advantage of image caching a
 This example shows how to use a dynamic ArcGIS REST MapService. This source type supports Map and
 Image Services. For dyamic ArcGIS services.
 
+<!-- example-id: arc-gis-image -->
+
 {{ NgDocActions.demo("WolArcGISImageExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/image-arcgis-reset/image-arcgis-reset-source.component.ts#WolImageArcGISResetSourceComponent") }}

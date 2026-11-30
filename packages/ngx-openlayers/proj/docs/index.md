@@ -13,6 +13,8 @@ components. When the input is null or undefined, the pipe returns null for safe 
 
 **Example usage:**
 
+<!-- example-id: from-lon-lat-pipe -->
+
 {{ NgDocActions.demo("WolFromLonLatPipeExampleComponent") }}
 
 ## wolToLonLat Pipe
@@ -26,6 +28,8 @@ undefined values gracefully.
 
 **Example usage:**
 
+<!-- example-id: to-lon-lat-pipe -->
+
 {{ NgDocActions.demo("WolToLonLatPipeExampleComponent") }}
 
 ## wolTransform Pipe
@@ -38,6 +42,8 @@ When the coordinate input is null or undefined, the pipe returns null for safe b
 
 **Example usage:**
 
+<!-- example-id: transform -->
+
 {{ NgDocActions.demo("WolTransformExampleComponent") }}
 
 ## wolTransformExtent Pipe
@@ -48,5 +54,7 @@ returns a new extent (and does not modify the original).
 When the extent input is null or undefined, the pipe returns null for safe binding.
 
 **Example usage:**
+
+<!-- example-id: transform-extent -->
 
 {{ NgDocActions.demo("WolTransformExtentExampleComponent") }}

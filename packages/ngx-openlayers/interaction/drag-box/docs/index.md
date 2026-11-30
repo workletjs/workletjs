@@ -19,6 +19,8 @@ highlighting and apply filters (features with color `#CC6767` are not selectable
 
 Use `Ctrl+Drag` (`Command+Drag` on Mac) to draw boxes.
 
+<!-- example-id: box-selection -->
+
 {{ NgDocActions.demo("WolBoxSelectionExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/interaction/drag-box/drag-box-interaction.component.ts#WolDragBoxInteractionComponent") }}

@@ -11,6 +11,8 @@ controls of a map. To style this control use css selectors `.ol-zoom-in` and `.o
 
 This example shows how to add a zoom control to a map.
 
+<!-- example-id: zoom-control -->
+
 {{ NgDocActions.demo("WolZoomControlExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/control/zoom/zoom-control.component.ts#WolZoomControlComponent") }}

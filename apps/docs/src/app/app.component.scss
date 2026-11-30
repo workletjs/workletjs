@@ -12,3 +12,114 @@
     }
   }
 }
+
+.site-navigation {
+  font: 500 0.875rem / 1.5 var(--ng-doc-font-family);
+
+  a {
+    color: var(--ng-doc-text);
+    text-decoration: none;
+
+    &:hover {
+      color: var(--ng-doc-heading-color);
+    }
+
+    &[aria-current='page'] {
+      color: var(--ng-doc-primary);
+      text-decoration: underline;
+      text-underline-offset: 0.28em;
+    }
+  }
+}
+
+.site-navigation a:focus-visible,
+.site-sections summary:focus-visible {
+  outline: 2px solid var(--ng-doc-primary);
+  outline-offset: 3px;
+}
+
+.desktop-site-navigation {
+  display: flex;
+  gap: 1.25rem;
+}
+
+.site-sections {
+  position: relative;
+  display: none;
+  color: var(--ng-doc-text);
+  font: 500 0.875rem / 1.5 var(--ng-doc-font-family);
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    min-inline-size: 2.25rem;
+    min-block-size: 2.25rem;
+    padding-inline: 0.375rem;
+    border-radius: var(--ng-doc-radius-md);
+    list-style: none;
+    cursor: pointer;
+
+    &::-webkit-details-marker {
+      display: none;
+    }
+
+    &:hover {
+      background: var(--ng-doc-hover-background);
+    }
+  }
+
+  &[open] summary svg {
+    transform: rotate(180deg);
+  }
+}
+
+.site-sections-menu {
+  position: absolute;
+  inset-block-start: calc(100% + 0.5rem);
+  inset-inline-start: 0;
+  min-inline-size: 10rem;
+  padding: 0.25rem;
+  border: 1px solid var(--ng-doc-border-color);
+  border-radius: var(--ng-doc-radius-md);
+  background: var(--ng-doc-background);
+  box-shadow: var(--ng-doc-shadow-md);
+
+  a {
+    display: block;
+    padding: 0.625rem 0.75rem;
+    border-radius: var(--ng-doc-radius-xs);
+
+    &:hover {
+      background: var(--ng-doc-hover-background);
+    }
+  }
+}
+
+// Match the NgDoc breakpoint that hides the projected center navigation.
+@media (max-width: 1024px) {
+  .site-sections {
+    display: block;
+  }
+}
+
+@media (max-width: 640px) {
+  ng-doc-navbar {
+    --ng-doc-space-4: 0.5rem;
+  }
+
+  .site-wordmark {
+    font-size: 1.125rem;
+  }
+
+  .site-sections-label {
+    display: none;
+  }
+}
+
+@media (max-width: 360px) {
+  .site-brand-name {
+    display: none;
+  }
+}

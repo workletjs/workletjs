@@ -62,6 +62,8 @@ provide these three bands. This example does not discover arbitrary band layouts
 automatically. It displays metadata loading, initialization failures, and tile failures separately,
 and ignores results from earlier loads.
 
+<!-- example-id: geo-zarr-source -->
+
 {{ NgDocActions.demo("WolGeoZarrSourceExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/geozarr/geozarr-source.component.ts#WolGeoZarrSourceComponent") }}

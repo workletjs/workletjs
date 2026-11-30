@@ -15,6 +15,8 @@ This example demonstrates how the [Translate](components/interactions/translate)
 area of interest and click to select a feature or hold the `Shift` key and select multiple features.
 Then drag the features around to move them elsewhere on the map.
 
+<!-- example-id: translate-features -->
+
 {{ NgDocActions.demo("WolTranslateFeaturesExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/interaction/translate/translate-interaction.component.ts#WolTranslateInteractionComponent") }}

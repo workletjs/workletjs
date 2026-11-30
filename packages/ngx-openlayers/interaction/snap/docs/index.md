@@ -25,6 +25,8 @@ By default, the [Snap](components/interactions/snap) interaction component snaps
 (`[wolEdge]="true"`) and vertices (`[wolVertex]="true"`). It can also be configured to snap to
 intersections between edges, which is done here with the `[wolIntersection]="true"` property.
 
+<!-- example-id: snap-interaction -->
+
 {{ NgDocActions.demo("WolSnapInteractionExampleComponent") }}
 
 ### Snap Interaction with Custom Segmenter
@@ -32,6 +34,8 @@ intersections between edges, which is done here with the `[wolIntersection]="tru
 The [Snap](components/interactions/snap) interaction component can be configured with a custom
 segmenter for each geometry type. In this example, a custom `LineString` segmenter adds snapping to
 the midpoint of each segment.
+
+<!-- example-id: snap-custom-segmenter -->
 
 {{ NgDocActions.demo("WolSnapCustomSegmenterExampleComponent") }}
 

@@ -19,6 +19,8 @@ Click the control in the top right corner to go full screen. Click it again to e
 If there is no button on the map, your browser does not support the
 [Full Screen API](https://caniuse.com/fullscreen).
 
+<!-- example-id: full-screen-control -->
+
 {{ NgDocActions.demo("WolFullScreenControlExampleComponent") }}
 
 ### Full Screen Control with extended source element
@@ -27,6 +29,8 @@ Click the control in the top right corner to go full screen. Click it again to e
 
 If there is no button on the map, your browser does not support the
 [Full Screen API](https://caniuse.com/fullscreen).
+
+<!-- example-id: full-screen-control-source -->
 
 {{ NgDocActions.demo("WolFullScreenControlSourceExampleComponent") }}
 

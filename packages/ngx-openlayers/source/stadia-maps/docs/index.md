@@ -13,11 +13,15 @@ Layer source for the Stadia Maps tile server.
 
 Example showing the Alidade Smooth Dark theme from Stadia Maps, using the retina (HiDPI) tiles.
 
+<!-- example-id: stadia-maps-source-retina-tiles -->
+
 {{ NgDocActions.demo("WolStadiaMapsSourceRetinaTilesExampleComponent") }}
 
 ### Stamen Tile Layer Composition
 
 Two layer groups are composed: the watercolor base layer with the terrain labels from Stamen.
+
+<!-- example-id: stadia-maps-source-stamen-tile-layer-composition -->
 
 {{ NgDocActions.demo("WolStadiaMapsSourceStamenTileLayerCompositionExampleComponent") }}
 

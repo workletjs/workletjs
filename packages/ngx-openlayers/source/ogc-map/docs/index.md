@@ -12,6 +12,8 @@ the [OGC API - Maps](https://ogcapi.ogc.org/maps/) specification.
 The [OGC API – Maps](https://ogcapi.ogc.org/maps/) specification describes how a service can provide
 maps.
 
+<!-- example-id: ogc-map-source -->
+
 {{ NgDocActions.demo("WolOGCMapSourceExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/ogc-map/ogc-map-source.component.ts#WolOGCMapSourceComponent") }}

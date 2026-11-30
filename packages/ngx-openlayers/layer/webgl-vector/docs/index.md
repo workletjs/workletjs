@@ -26,6 +26,8 @@ used for WebGL rendering of vector data.
 This example uses the WebGLVectorLayer component to render a large ecoregion vector dataset loaded
 from a GeoJSON file.
 
+<!-- example-id: web-gl-vector-layer -->
+
 {{ NgDocActions.demo("WolWebGLVectorLayerExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/layer/webgl-vector/webgl-vector-layer.component.ts#WolWebGLVectorLayerComponent") }}

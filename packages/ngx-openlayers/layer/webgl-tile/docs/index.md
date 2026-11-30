@@ -20,6 +20,8 @@ which renders tiled raster data with WebGL styling support.
 
 This example uses WebGL to raster tiles on a map.
 
+<!-- example-id: web-gl-tiles -->
+
 {{ NgDocActions.demo("WolWebGLTilesExampleComponent") }}
 
 ### Layer Swipe (WebGL)
@@ -34,6 +36,8 @@ works as well if the layers are drawn to different contexts. This does not apply
 layers drawn to a single context, such as set with the 'className' property to 'canvas3d' on
 multiple layers. In such case, it's would be wise adapt your code using 'gl.clear' and other tweaks
 to the prerender/postrender event.
+
+<!-- example-id: web-gl-layer-swipe -->
 
 {{ NgDocActions.demo("WolWebGLLayerSwipeExampleComponent") }}
 
@@ -51,6 +55,8 @@ colors array, the `var` operator allows you to use a value that can be modified 
 When the user drags the sea level slider, the `wolVariables` property updates. These updates contain
 the `level` style variable from the slider.
 
+<!-- example-id: web-gl-sea-level -->
+
 {{ NgDocActions.demo("WolWebGLSeaLevelExampleComponent") }}
 
 ### Shaded Relief (with WebGL)
@@ -60,6 +66,8 @@ is calculated by the layer's `wolStyle` input property with a `color` expression
 variables are updated when the user drags one of the sliders. The `band` operator is used to sample
 data from neighboring pixels for calculating slope and aspect, which is done with the
 `['band', bandIndex, xOffset, yOffset]` syntax.
+
+<!-- example-id: web-gl-shaded-relief -->
 
 {{ NgDocActions.demo("WolWebGLShadedReliefExampleComponent") }}
 
