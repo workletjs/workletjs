@@ -15,6 +15,8 @@ position are shown.
 
 Example of a mouse position control, outside the map.
 
+<!-- example-id: mouse-position-control -->
+
 {{ NgDocActions.demo("WolMousePositionControlExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/control/mouse-position/mouse-position-control.component.ts#WolMousePositionControlComponent") }}

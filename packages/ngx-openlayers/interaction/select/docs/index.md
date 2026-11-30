@@ -31,11 +31,15 @@ the delay it uses to detect double-clicks.
 In this example, a listener is registered for the Select interaction's `select` event in order to
 update the selection status above.
 
+<!-- example-id: select-features -->
+
 {{ NgDocActions.demo("WolSelectFeaturesExampleComponent") }}
 
 ### Select Features by Hover
 
 In this example, the Select interaction reacts to the pointermove event for selection
+
+<!-- example-id: select-hover-features -->
 
 {{ NgDocActions.demo("WolSelectHoverFeaturesExampleComponent") }}
 
@@ -43,6 +47,8 @@ In this example, the Select interaction reacts to the pointermove event for sele
 
 In this example, a listener is registered on the map's `singleclick` event to add and remove
 features from an array.
+
+<!-- example-id: select-multiple-features -->
 
 {{ NgDocActions.demo("WolSelectMultipleFeaturesExampleComponent") }}
 

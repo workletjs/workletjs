@@ -23,12 +23,16 @@ particular media type, you can provide the `wolMediaType` property.
 The [OGC API – Tiles](https://ogcapi.ogc.org/tiles/) specification describes how a service can
 provide vector tiles.
 
+<!-- example-id: ogc-vector-tiles -->
+
 {{ NgDocActions.demo("WolOGCVectorTilesExampleComponent") }}
 
 ### OGC Vector Tiles (Geographic)
 
 The [OGC API – Tiles](https://ogcapi.ogc.org/tiles/) specification describes how a service can
 provide vector tiles.
+
+<!-- example-id: ogc-vector-tiles-geographic -->
 
 {{ NgDocActions.demo("WolOGCVectorTilesGeographicExampleComponent") }}
 

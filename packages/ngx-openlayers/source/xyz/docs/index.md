@@ -15,6 +15,8 @@ URL template, so long as the source does not have a custom tile grid.
 The XYZ source component is used for tile data that is accessed through URLs that include a zoom
 level and tile grid x/y coordinates.
 
+<!-- example-id: xyz-source -->
+
 {{ NgDocActions.demo("WolXYZSourceExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/xyz/xyz-source.component.ts#WolXYZSourceComponent") }}

@@ -22,11 +22,15 @@ which renders a coordinate grid for EPSG:4326.
 
 This example shows how to add a graticule layer to a map.
 
+<!-- example-id: graticule-layer -->
+
 {{ NgDocActions.demo("WolGraticuleLayerExampleComponent") }}
 
 ### Sphere Mollweide
 
 Example of a Sphere Mollweide map with a Graticule layer.
+
+<!-- example-id: sphere-mollweide -->
 
 {{ NgDocActions.demo("WolSphereMollweideExampleComponent") }}
 

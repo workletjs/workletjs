@@ -34,6 +34,8 @@ area of interest and select a feature for editing. Then drag points around to mo
 You can preserve topology by selecting multiple features before editing (`Shift+Click` to select
 multiple features).
 
+<!-- example-id: modify-features -->
+
 {{ NgDocActions.demo("WolModifyFeaturesExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/interaction/modify/modify-interaction.component.ts#WolModifyInteractionComponent") }}

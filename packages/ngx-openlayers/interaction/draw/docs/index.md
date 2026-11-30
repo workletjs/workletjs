@@ -13,6 +13,8 @@ type from the dropdown above to start drawing. To finish drawing, click the last
 freehand drawing for lines, polygons, and circles, hold the `Shift` key. To remove the last point of
 a line or polygon, press "Undo".
 
+<!-- example-id: draw-features -->
+
 {{ NgDocActions.demo("WolDrawFeaturesExampleComponent") }}
 
 ### Draw Shapes
@@ -25,6 +27,8 @@ polygon instead of a circle. Box drawing uses `type: 'Circle'` with a `geometryF
 creates a box-shaped polygon instead of a circle. Star drawing uses a custom geometry function that
 converts a circle into a star using the center and radius provided by the draw interaction.
 
+<!-- example-id: draw-shapes -->
+
 {{ NgDocActions.demo("WolDrawShapesExampleComponent") }}
 
 ### Drawing Features Style
@@ -32,6 +36,8 @@ converts a circle into a star using the center and radius provided by the draw i
 The [Draw](components/interactions/draw) interaction component in this example uses a custom drawing
 style. Select a geometry type from the dropdown above to start drawing. To finish drawing, click the
 last point. To activate freehand drawing for lines, polygons, and circles, hold the `Shift` key.
+
+<!-- example-id: draw-features-style -->
 
 {{ NgDocActions.demo("WolDrawFeaturesStyleExampleComponent") }}
 
@@ -43,6 +49,8 @@ to enable freehand mode. Note that freehand mode can be conditionally enabled by
 `wolFreehandCondition` property. For example to toggle freehand mode with the `Shift` key, set
 `wolFreehandCondition` property as
 [shiftKeyOnly](https://openlayers.org/en/latest/apidoc/module-ol_events_condition.html#.shiftKeyOnly).
+
+<!-- example-id: draw-freehand -->
 
 {{ NgDocActions.demo("WolDrawFreehandExampleComponent") }}
 

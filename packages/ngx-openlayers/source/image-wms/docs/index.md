@@ -14,6 +14,8 @@ loading progress. This example binds these events and renders an image loading p
 bottom of the map. The progress bar is shown and hidden according to the map's `wolLoadStart` and
 `wolLoadEnd` events.
 
+<!-- example-id: image-load-events -->
+
 {{ NgDocActions.demo("WolImageLoadEventsExampleComponent") }}
 
 ### Single Image WMS
@@ -24,6 +26,8 @@ re-fetch data for areas that were viewed already. But there may be problems with
 WMS servers that are not aware of tiles, in which case single image WMS will produce better
 cartography.
 
+<!-- example-id: single-image-wms -->
+
 {{ NgDocActions.demo("WolSingleImageWMSExampleComponent") }}
 
 ### WMS GetFeatureInfo (Image Layer)
@@ -32,12 +36,16 @@ This example shows how to trigger WMS GetFeatureInfo requests on click for a WMS
 Additionally `layer.getData(pixel)` is used to change the mouse pointer when hovering a
 non-transparent pixel on the map.
 
+<!-- example-id: image-wms-get-feature-info -->
+
 {{ NgDocActions.demo("WolImageWMSGetFeatureInfoExampleComponent") }}
 
 ### Single Image WMS with Proj4js
 
 With [Proj4js](http://proj4js.org/) integration, OpenLayers can transform coordinates between
 arbitrary projections.
+
+<!-- example-id: image-wms-custom-proj -->
 
 {{ NgDocActions.demo("WolImageWMSCustomProjExampleComponent") }}
 

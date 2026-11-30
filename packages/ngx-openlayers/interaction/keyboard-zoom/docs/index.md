@@ -21,6 +21,8 @@ This example shows how to use the `+` and `-` keys can be used to zoom in and ou
 
 The `KeyboardZoom` interaction component is only activated when the `wol-map` element is focused.
 
+<!-- example-id: keyboard-zoom-interaction -->
+
 {{ NgDocActions.demo("WolKeyboardZoomInteractionExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/interaction/keyboard-zoom/keyboard-zoom-interaction.component.ts#WolKeyboardZoomInteractionComponent") }}

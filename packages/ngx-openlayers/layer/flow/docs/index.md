@@ -27,6 +27,8 @@ east-west component vector of the wind velocity, and the second band (or green c
 north-south component vector. The flow layer is configured with this data tile source and a style
 for applying a color ramp based on wind speed.
 
+<!-- example-id: wind -->
+
 {{ NgDocActions.demo("WolWindExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/layer/flow/flow-layer.component.ts#WolFlowLayerComponent") }}

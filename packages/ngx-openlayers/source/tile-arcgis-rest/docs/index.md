@@ -15,6 +15,8 @@ This example shows how to use an ArcGIS REST MapService as tiles. This source ty
 Image Services. For cached ArcGIS services, better performance is available by using
 [XYZ](/sources/xyz) source component instead.
 
+<!-- example-id: arc-gis-tiled -->
+
 {{ NgDocActions.demo("WolArcGISTiledExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/tile-arcgis-rest/tile-arcgis-rest-source.component.ts#WolTileArcGISRestSourceComponent") }}

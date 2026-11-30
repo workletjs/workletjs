@@ -35,6 +35,8 @@ flat style.
 > **Note** Make sure to get your own Mapbox API key when using this example. No map will be visible
 > when the API key has expired.
 
+<!-- example-id: web-gl-vector-tiles-layer -->
+
 {{ NgDocActions.demo("WolWebGLVectorTilesLayerExampleComponent") }}
 
 ## API

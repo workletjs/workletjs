@@ -12,6 +12,8 @@ This example demonstrates the use of the OverviewMap control. Both the main map 
 are configured with layers using the same source. Please note that explicitly configuring layers for
 the overview map is mandatory.
 
+<!-- example-id: overview-map-control -->
+
 {{ NgDocActions.demo("WolOverviewMapControlExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/control/overview-map/overview-map-control.component.ts#WolOverviewMapControlComponent") }}

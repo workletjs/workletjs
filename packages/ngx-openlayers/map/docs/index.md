@@ -21,6 +21,8 @@ Use a nested `wol-view` component (or provide a `View` instance via `wolView`) t
 
 A simple map with an OSM source.
 
+<!-- example-id: simple-map -->
+
 {{ NgDocActions.demo("WolSimpleMapExampleComponent") }}
 
 ### Accessible Map
@@ -33,6 +35,8 @@ be used to pan.
 Clicking on the "Zoom in" and "Zoom out" buttons below the map zooms the map in and out. You can
 navigate to the buttons using the "tab" key, and press the "enter" key to trigger the zooming
 action.
+
+<!-- example-id: accessible-map -->
 
 {{ NgDocActions.demo("WolAccessibleMapExampleComponent") }}
 

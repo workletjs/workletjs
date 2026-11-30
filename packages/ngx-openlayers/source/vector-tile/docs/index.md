@@ -14,6 +14,8 @@ a view resolution.
 
 Move your pointer over rendered features to display feature properties.
 
+<!-- example-id: vector-tile-info -->
+
 {{ NgDocActions.demo("WolVectorTileInfoExampleComponent") }}
 
 {{ NgDocApi.api("packages/ngx-openlayers/source/vector-tile/vector-tile-source.component.ts#WolVectorTileSourceComponent") }}

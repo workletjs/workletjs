@@ -26,12 +26,16 @@ the `wolAuth` property can be bind the token directly. See the Sentinel Hub
 [authentication documentation](https://docs.sentinel-hub.com/api/latest/api/overview/authentication/)
 for details.
 
+<!-- example-id: sentinel-hub -->
+
 {{ NgDocActions.demo("WolSentinelHubExampleComponent") }}
 
 ### Sentinel Hub Date Picker
 
 This example renders tiles from Sentinel Hub based on imagery in a user-selected date range.
 Changing the date picker to update `wolData` property with time range.
+
+<!-- example-id: sentinel-hub-date-picker -->
 
 {{ NgDocActions.demo("WolSentinelHubDatePickerExampleComponent") }}
 

@@ -14,6 +14,8 @@ will not re-fetch data for areas that were viewed already. But there may be prob
 labels for WMS servers that are not aware of tiles, in which case single image WMS will produce
 better cartography.
 
+<!-- example-id: tiled-wms -->
+
 {{ NgDocActions.demo("WolTiledWMSExampleComponent") }}
 
 ### Tiled WMS Wrapping
@@ -21,11 +23,15 @@ better cartography.
 By default, WMS tiles are reused across the 180° meridian. This behavior can be disabled by setting
 the `wolWrapX` property to `false`.
 
+<!-- example-id: tiled-wms-wrapping -->
+
 {{ NgDocActions.demo("WolTiledWMSWrappingExampleComponent") }}
 
 ### WMS 512x256 Tiles
 
 WMS can serve arbitrary tile sizes. This example uses a custom tile grid with non-square tiles.
+
+<!-- example-id: wms-custom-tile-grid -->
 
 {{ NgDocActions.demo("WolWMSCustomTileGridExampleComponent") }}
 
@@ -33,6 +39,8 @@ WMS can serve arbitrary tile sizes. This example uses a custom tile grid with no
 
 Demonstrates smooth reloading of layers when changing the time dimension continuously. Data shown:
 IEM generated CONUS composite of NWS NEXRAD WSR-88D level III base reflectivity.
+
+<!-- example-id: wms-time -->
 
 {{ NgDocActions.demo("WolWMSTimeExampleComponent") }}
 
