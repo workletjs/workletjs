@@ -13,6 +13,14 @@ export default defineConfig(() => ({
         find: /^@ng-doc\/generated$/,
         replacement: fileURLToPath(new URL('./src/testing/ng-doc-generated.ts', import.meta.url)),
       },
+      {
+        find: /^@workletjs\/docs-examples\/catalog$/,
+        replacement: fileURLToPath(new URL('./src/testing/example-catalog.ts', import.meta.url)),
+      },
+      {
+        find: /^@workletjs\/docs-examples\/loaders$/,
+        replacement: fileURLToPath(new URL('./src/testing/example-loaders.ts', import.meta.url)),
+      },
     ],
   },
   cacheDir: '../../node_modules/.vite/apps/docs',

@@ -19,9 +19,9 @@ bottom of the map. The progress bar is shown and hidden according to the map's `
 ### Single Image WMS
 
 WMS can be used as an Image layer, as shown here, or as a Tile layer, as shown in the
-[Tiled WMS](/sources/tile-wms#tiled-wms) example. Tiles can be cached, so the browser will not
-re-fetch data for areas that were viewed already. But there may be problems with repeated labels for
-WMS servers that are not aware of tiles, in which case single image WMS will produce better
+[Tiled WMS](components/sources/tile-wms#tiled-wms) example. Tiles can be cached, so the browser will
+not re-fetch data for areas that were viewed already. But there may be problems with repeated labels
+for WMS servers that are not aware of tiles, in which case single image WMS will produce better
 cartography.
 
 {{ NgDocActions.demo("WolSingleImageWMSExampleComponent") }}

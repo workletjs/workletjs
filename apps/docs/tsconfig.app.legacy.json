@@ -7,6 +7,8 @@
     "paths": {
       "@ng-doc/generated": ["ng-doc-legacy/ng-doc/docs/index.ts"],
       "@ng-doc/generated/*": ["ng-doc-legacy/ng-doc/docs/*"],
+      "@workletjs/docs-examples/catalog": [".cache/docs-examples/catalog.ts"],
+      "@workletjs/docs-examples/loaders": [".cache/docs-examples/loaders.legacy.ts"],
       "@workletjs/ngx-openlayers/*": ["packages/ngx-openlayers/*"]
     }
   }

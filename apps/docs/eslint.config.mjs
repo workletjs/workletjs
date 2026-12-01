@@ -17,8 +17,12 @@ export default [
         'error',
         {
           ...moduleBoundaryOptions,
-          // NgDoc generates this application alias outside the docs project root.
-          allow: [...moduleBoundaryOptions.allow, '^@ng-doc/generated(?:/.+)?$'],
+          // Generated documentation modules live outside the docs project root.
+          allow: [
+            ...moduleBoundaryOptions.allow,
+            '^@ng-doc/generated(?:/.+)?$',
+            '^@workletjs/docs-examples/(?:catalog|loaders)$',
+          ],
         },
       ],
       '@angular-eslint/directive-selector': [

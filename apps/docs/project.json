@@ -6,8 +6,15 @@
   "sourceRoot": "apps/docs/src",
   "tags": [],
   "targets": {
+    "generate-examples": {
+      "executor": "nx:run-commands",
+      "options": {
+        "command": "node scripts/generate-docs-examples.mjs"
+      }
+    },
     "build": {
       "executor": "@ng-doc/builder:vite-application",
+      "dependsOn": ["generate-examples"],
       "cache": false,
       "outputs": ["{options.outputPath}"],
       "options": {
@@ -26,6 +33,7 @@
     },
     "build-legacy": {
       "executor": "@ng-doc/builder:application",
+      "dependsOn": ["generate-examples"],
       "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
@@ -109,6 +117,7 @@
     },
     "serve": {
       "executor": "@ng-doc/builder:vite-dev-server",
+      "dependsOn": ["generate-examples"],
       "continuous": true,
       "options": {
         "configFile": "apps/docs/vite.ng-doc.config.mjs"
@@ -126,6 +135,7 @@
     "serve-legacy": {
       "continuous": true,
       "executor": "@ng-doc/builder:dev-server",
+      "dependsOn": ["generate-examples"],
       "defaultConfiguration": "development",
       "configurations": {
         "production": {
@@ -143,6 +153,7 @@
     },
     "extract-i18n": {
       "executor": "@angular/build:extract-i18n",
+      "dependsOn": ["generate-examples"],
       "options": {
         "buildTarget": "docs:build-legacy"
       }
@@ -150,6 +161,7 @@
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
+      "dependsOn": ["generate-examples"],
       "options": {
         "buildTarget": "docs:build",
         "staticFilePath": "dist/apps/docs/browser",
