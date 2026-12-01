@@ -19,7 +19,7 @@ describe('Examples routes', () => {
   let harness: RouterTestingHarness;
   let router: Router;
 
-  beforeEach(async () => {
+  async function startDocs(): Promise<void> {
     TestBed.configureTestingModule({
       providers: [
         provideRouter(APP_ROUTES),
@@ -34,7 +34,9 @@ describe('Examples routes', () => {
     harness = await RouterTestingHarness.create();
     router = TestBed.inject(Router);
     router.setUpLocationChangeListener();
-  });
+  }
+
+  beforeEach(startDocs);
 
   async function open(url: string): Promise<HTMLElement> {
     await harness.navigateByUrl(url);
@@ -157,6 +159,56 @@ describe('Examples routes', () => {
     expect(router.url).toBe('/examples?q=ImageTile');
     expect(harness.routeNativeElement?.querySelectorAll('li a')).toHaveLength(2);
   });
+
+  it.each([
+    { type: 'reload', change: '?example=checked', expectedQuery: '?q=ImageTile' },
+    { type: 'reload', change: '#map', expectedQuery: '?q=ImageTile' },
+    { type: 'navigate', change: '?example=checked', expectedQuery: '' },
+  ])(
+    'restores the catalog visit on $type after a demo adds $change',
+    async ({ type, change, expectedQuery }) => {
+      const startUrl = window.location.href;
+      const startState: unknown = window.history.state;
+      const page = await open('/examples?q=ImageTile');
+      const path = '/examples/image-tile-xyz';
+      requiredElement<HTMLAnchorElement>(page, `a[href="${path}"]`).click();
+      await harness.fixture.whenStable();
+      harness.detectChanges();
+
+      // Map Link uses native History, and the skip link starts a new Router navigation.
+      const demoUrl = `${path}${change}`;
+      if (change.startsWith('#')) {
+        await open(demoUrl);
+        window.history.replaceState(TestBed.inject(Location).getState(), '', demoUrl);
+      } else {
+        window.history.pushState(null, '', demoUrl);
+      }
+      window.dispatchEvent(new Event('pagehide'));
+
+      const timing = Object.getOwnPropertyDescriptor(window.performance, 'getEntriesByType');
+      Object.defineProperty(window.performance, 'getEntriesByType', {
+        configurable: true,
+        value: () => [{ type }],
+      });
+      try {
+        TestBed.resetTestingModule();
+        await startDocs();
+        const detail = await open(demoUrl);
+        const back = requiredElement<HTMLAnchorElement>(detail, 'a');
+        expect(back.getAttribute('href')).toBe(`/examples${expectedQuery}`);
+        back.click();
+        await harness.fixture.whenStable();
+        harness.detectChanges();
+        expect(currentPage().querySelector<HTMLInputElement>('input')?.value).toBe(
+          expectedQuery ? 'ImageTile' : '',
+        );
+      } finally {
+        if (timing) Object.defineProperty(window.performance, 'getEntriesByType', timing);
+        else Reflect.deleteProperty(window.performance, 'getEntriesByType');
+        window.history.replaceState(startState, '', startUrl);
+      }
+    },
+  );
 
   it('restores the current search when stepping back in browser history', async () => {
     const page = await open('/examples');

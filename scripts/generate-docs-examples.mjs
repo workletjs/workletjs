@@ -1,5 +1,8 @@
+import matter from 'gray-matter';
+import { marked } from 'marked';
 import { globSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import nunjucks from 'nunjucks';
 import ts from 'typescript';
 
 const componentsDirectory = 'packages/ngx-openlayers';
@@ -84,153 +87,170 @@ function componentRoute({ file, source, declaration }, visited = new Set()) {
   return segments;
 }
 
-function readStaticInput(node, location) {
-  if (ts.isStringLiteral(node)) return node.text;
-  if (node.kind === ts.SyntaxKind.TrueKeyword) return true;
-  if (node.kind === ts.SyntaxKind.FalseKeyword) return false;
-  if (node.kind === ts.SyntaxKind.NullKeyword) return null;
-  if (ts.isNumericLiteral(node) && Number.isFinite(Number(node.text))) return Number(node.text);
+const { nodes, parser } = nunjucks;
+const ngDocIndex = {
+  tags: ['index'],
+  parse(template) {
+    template.nextToken();
+    template.parseSignature(null, true);
+    template.advanceAfterBlockEnd('index');
+    const body = template.parseUntilBlocks('endindex');
+    template.advanceAfterBlockEnd();
+    return body;
+  },
+};
+
+function unwrapGroup(node) {
+  while (node instanceof nodes.Group && node.children.length === 1) {
+    [node] = node.children;
+  }
+  return node;
+}
+
+function templatePropertyName({ key }) {
   if (
-    ts.isPrefixUnaryExpression(node) &&
-    node.operator === ts.SyntaxKind.MinusToken &&
-    ts.isNumericLiteral(node.operand)
+    (key instanceof nodes.Symbol || key instanceof nodes.Literal) &&
+    typeof key.value === 'string'
   ) {
-    return -readStaticInput(node.operand, location);
+    return key.value;
   }
-  if (ts.isArrayLiteralExpression(node)) {
-    return node.elements.map((element) => readStaticInput(element, location));
+}
+
+function readStaticInput(node, location) {
+  if (
+    node instanceof nodes.Literal &&
+    (node.value === null ||
+      typeof node.value === 'string' ||
+      typeof node.value === 'boolean' ||
+      Number.isFinite(node.value))
+  ) {
+    return node.value;
   }
-  if (ts.isObjectLiteralExpression(node)) {
+  if (node instanceof nodes.Neg && Number.isFinite(node.target.value)) {
+    return -node.target.value;
+  }
+  if (node instanceof nodes.Array) {
+    return node.children.map((element) => readStaticInput(element, location));
+  }
+  if (node instanceof nodes.Dict) {
     return Object.fromEntries(
-      node.properties.map((property) => {
-        const name = nameOf(property);
-        if (name === undefined || name === '__proto__' || !ts.isPropertyAssignment(property)) {
+      node.children.map((property) => {
+        const name = templatePropertyName(property);
+        if (name === undefined || name === '__proto__') {
           throw new Error(`${location}: demo inputs require static property names and values`);
         }
-        return [name, readStaticInput(property.initializer, location)];
+        return [name, readStaticInput(property.value, location)];
       }),
     );
   }
   throw new Error(`${location}: demo inputs require static objects, arrays and literal values`);
 }
 
-function readDemoInputs(suffix, location) {
-  const argument = suffix.trimStart();
-  if (!argument.startsWith(',')) {
-    return;
-  }
-
-  // Use the demo call's closing parenthesis to delimit the options, even when strings contain `) }}`.
-  const text = '(' + argument.slice(1);
-  const scanner = ts.createScanner(ts.ScriptTarget.Latest, true, ts.LanguageVariant.Standard, text);
-  let depth = 0;
-  for (let token = scanner.scan(); token !== ts.SyntaxKind.EndOfFileToken; token = scanner.scan()) {
-    if (token === ts.SyntaxKind.OpenParenToken) depth++;
-    if (token === ts.SyntaxKind.CloseParenToken && --depth === 0) break;
-  }
-
-  const end = scanner.getTokenEnd();
-  const source = ts.createSourceFile('demo-options.ts', text.slice(0, end), ts.ScriptTarget.Latest);
-  const [statement] = source.statements;
-  const options =
-    statement &&
-    ts.isExpressionStatement(statement) &&
-    ts.isParenthesizedExpression(statement.expression)
-      ? statement.expression.expression
-      : undefined;
+function readDemoInputs(options, location) {
+  if (!options) return;
   if (
-    !options ||
-    !ts.isObjectLiteralExpression(options) ||
-    source.parseDiagnostics.length ||
-    !/^\s*-?\}\}/.test(text.slice(end)) ||
-    options.properties.some(
-      (property) => !ts.isPropertyAssignment(property) || nameOf(property) === undefined,
-    )
+    !(options instanceof nodes.Dict) ||
+    options.children.some((property) => templatePropertyName(property) === undefined)
   ) {
     throw new Error(`${location}: demo options must be an object with static property names`);
   }
 
-  const inputs = options.properties.findLast(
-    (property) => nameOf(property) === 'inputs',
-  )?.initializer;
-  if (!inputs) {
-    return;
-  }
-  if (!ts.isObjectLiteralExpression(inputs)) {
+  const inputs = options.children.findLast(
+    (property) => templatePropertyName(property) === 'inputs',
+  )?.value;
+  if (!inputs) return;
+  if (!(inputs instanceof nodes.Dict)) {
     throw new Error(`${location}: demo inputs must be a static object`);
   }
   return readStaticInput(inputs, location);
 }
 
+function isDemoCall({ name }) {
+  const lookup = unwrapGroup(name);
+  if (!(lookup instanceof nodes.LookupVal)) return false;
+  const target = unwrapGroup(lookup.target);
+  const property = unwrapGroup(lookup.val);
+  return (
+    target instanceof nodes.Symbol &&
+    target.value === 'NgDocActions' &&
+    property instanceof nodes.Literal &&
+    property.value === 'demo'
+  );
+}
+
+function findPublishedCalls(content, file) {
+  let template;
+  try {
+    template = parser.parse(content, [ngDocIndex]);
+  } catch (error) {
+    throw new Error(`${file}: ${error.message}`, { cause: error });
+  }
+
+  // Use the template parser's text so comments and whitespace control cannot change how Marked
+  // classifies an output. A placeholder associates each visible action with its source line.
+  const outputs = [];
+  const placeholder = /\uE000(\d+)\uE001/g;
+  const markdown = template
+    .findAll(nodes.Output)
+    .map((output) => {
+      const [expression] = output.children;
+      if (expression instanceof nodes.TemplateData) return expression.value;
+      const demos = output.findAll(nodes.FunCall).filter(isDemoCall);
+      if (!demos.length) return '';
+      const index = outputs.push({ line: output.lineno, demos }) - 1;
+      return `\uE000${index}\uE001`;
+    })
+    .join('');
+
+  const published = [];
+  let heading;
+  marked.walkTokens(marked.lexer(markdown), (token) => {
+    if (token.type === 'heading') heading = token.text.replace(placeholder, '');
+    if (token.type === 'text' && token.tokens) return;
+    if (token.type !== 'text' && token.type !== 'html') return;
+    const text = token.raw.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
+    for (const [, index] of text.matchAll(placeholder)) {
+      const { line, demos } = outputs[Number(index)];
+      for (const demo of demos) {
+        published.push({ heading, line, args: demo.args.children });
+      }
+    }
+  });
+  return published;
+}
+
 function readExamples(file) {
   const markdown = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
-  const lines = markdown.split('\n');
-  const examples = [];
-  let heading;
-  let fence;
-  let inComment = false;
-  let previousLine = '';
-  let nextLineStart = 0;
+  // NgDoc renders the content after front matter. Keep original line numbers for diagnostics.
+  const { content } = matter(markdown);
+  const lines = content.split('\n');
+  const lineOffset = markdown.split('\n').length - lines.length;
+  const usedMarkers = new Set();
 
-  for (const [index, line] of lines.entries()) {
-    const lineStart = nextLineStart;
-    nextLineStart += line.length + 1;
-    const fenceMarker = /^ {0,3}(\x60{3,}|~{3,})(.*)$/.exec(line);
-    if (!inComment && fenceMarker) {
-      const [, marker, remainder] = fenceMarker;
-      if (!fence) {
-        fence = marker;
-      } else if (marker[0] === fence[0] && marker.length >= fence.length && !remainder.trim()) {
-        fence = undefined;
-      }
-      previousLine = '';
-      continue;
+  return findPublishedCalls(content, file).map(({ heading, line, args }) => {
+    const location = `${file}:${line + lineOffset + 1}`;
+    const [name, options] = args.map(unwrapGroup);
+    if (!(name instanceof nodes.Literal) || typeof name.value !== 'string') {
+      throw new Error(`${location}: NgDocActions.demo requires a literal demo name`);
     }
-    if (fence) {
-      continue;
+    const demoKey = name.value;
+    let markerLine = line - 1;
+    while (markerLine >= 0 && !lines[markerLine].trim()) markerLine--;
+    const marker = /^\s*<!--\s*example-id:\s*(\S+?)\s*-->\s*$/.exec(lines[markerLine]);
+    if (!marker || usedMarkers.has(markerLine)) {
+      throw new Error(`${location}: missing example-id for ${demoKey}`);
     }
-    if (inComment || line.trimStart().startsWith('<!--')) {
-      inComment = !line.includes('-->');
-      previousLine = line;
-      continue;
+    usedMarkers.add(markerLine);
+    const id = marker[1];
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
+      throw new Error(`${location}: invalid example-id "${id}" for ${demoKey}`);
     }
-
-    const currentHeading = /^ {0,3}#{1,6}[ \t]+(.+?)\s*$/.exec(line);
-    if (currentHeading) {
-      heading = currentHeading[1].replace(/\s+#+$/, '');
+    if (!heading) {
+      throw new Error(`${location}: missing example heading for ${demoKey}`);
     }
-    if (/^ {0,3}\{\{/.test(line)) {
-      const template = markdown.slice(lineStart);
-      const action = /^\s*\{\{-?\s*NgDocActions\.demo\s*\(\s*/.exec(template);
-      if (!action) {
-        previousLine = line;
-        continue;
-      }
-      const call = /^(['"])([^'"\n]+)\1(?=\s*[,)])/.exec(template.slice(action[0].length));
-      const location = `${file}:${index + 1}`;
-      if (!call) {
-        throw new Error(`${location}: NgDocActions.demo requires a literal demo name`);
-      }
-      const demoKey = call[2];
-      const marker = /^\s*<!--\s*example-id:\s*(\S+?)\s*-->\s*$/.exec(previousLine);
-      if (!marker) {
-        throw new Error(`${location}: missing example-id for ${demoKey}`);
-      }
-      const id = marker[1];
-      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(id)) {
-        throw new Error(`${location}: invalid example-id "${id}" for ${demoKey}`);
-      }
-      if (!heading) {
-        throw new Error(`${location}: missing example heading for ${demoKey}`);
-      }
-      const inputs = readDemoInputs(template.slice(action[0].length + call[0].length), location);
-      examples.push({ id, title: heading, demoKey, inputs, location });
-    }
-    if (line.trim()) {
-      previousLine = line;
-    }
-  }
-  return examples;
+    const inputs = readDemoInputs(options, location);
+    return { id, title: heading, demoKey, inputs, location };
+  });
 }
 
 function discoverExamples() {

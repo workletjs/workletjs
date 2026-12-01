@@ -104,9 +104,6 @@ jobs:
       - name: Build documentation site
         run: pnpm run build:docs
 
-      - name: Add SPA fallback # Copy index.html to 404.html for GitHub Pages SPA support
-        run: cp ./dist/apps/docs/browser/index.html ./dist/apps/docs/browser/404.html
-
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
@@ -114,6 +111,7 @@ jobs:
           external_repository: workletjs/workletjs.github.io
           publish_dir: ./dist/apps/docs/browser
           publish_branch: main
+          keep_files: true # Preserve preview and version directories at the site root
           commit_message: 'chore(release): Deploy latest website'
 
   deploy-version:
@@ -145,9 +143,6 @@ jobs:
         env:
           DOCS_BASE_HREF: /${{ needs.resolve-deploy-metadata.outputs.tag_name }}/
         run: pnpm run build:docs
-
-      - name: Add SPA fallback # Copy index.html to 404.html for GitHub Pages SPA support
-        run: cp ./dist/apps/docs/browser/index.html ./dist/apps/docs/browser/404.html
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4

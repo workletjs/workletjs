@@ -66,6 +66,12 @@ test('gates latest deploys on stable versions only', () => {
   );
 });
 
+test('publishing latest docs preserves the preview and version directories', () => {
+  const latest = deployWorkflow.split('  deploy-latest:\n')[1].split('  deploy-version:\n')[0];
+  assert.match(latest, /keep_files:\s+true/);
+  assert.doesNotMatch(latest, /destination_dir:/);
+});
+
 test('serializes deploy jobs that push to the shared pages repository', () => {
   const sharedConcurrencyGroup =
     /concurrency:\n\s+group:\s+pages-deploy-\$\{\{ github\.workflow \}\}-\$\{\{ needs\.resolve-deploy-metadata\.outputs\.tag_name \}\}\n\s+cancel-in-progress:\s+false/;
@@ -107,18 +113,25 @@ test('deploys versioned docs from resolved tag metadata', () => {
   );
 });
 
-test('keeps the preview command and Pages fallback on the preview deployment path', () => {
+test('deploys preview assets in their directory and publishes the shared fallback at the root', () => {
   assert.equal(
     workspacePackage.scripts['build:docs-preview'],
     'DOCS_BASE_HREF=/preview/ nx build docs',
   );
   assert.match(previewWorkflow, /run:\s+pnpm run build:docs-preview/);
-  assert.match(previewWorkflow, /destination_dir:\s+preview/);
-  assert.match(previewWorkflow, /publish_dir:\s+\.\/dist\/apps\/docs\/browser/);
   assert.match(
     previewWorkflow,
-    /cp \.\/dist\/apps\/docs\/browser\/index\.html \.\/dist\/apps\/docs\/browser\/404\.html/,
+    /cp -R \.\/dist\/apps\/docs\/browser\/\. "\$preview_pages\/preview\/"/,
   );
+  assert.match(
+    previewWorkflow,
+    /mv "\$preview_pages\/preview\/404\.html" "\$preview_pages\/404\.html"/,
+  );
+  assert.match(previewWorkflow, /publish_dir:\s+\.\/\.cache\/preview-pages/);
+  assert.match(previewWorkflow, /keep_files:\s+true/);
+  assert.doesNotMatch(previewWorkflow, /destination_dir:/);
+  assert.equal([...previewWorkflow.matchAll(/uses: peaceiris\/actions-gh-pages@/g)].length, 1);
+  assert.doesNotMatch(deployWorkflow, /cp .*index\.html .*404\.html/);
 });
 
 test('PR checks build both the component library and production documentation', () => {

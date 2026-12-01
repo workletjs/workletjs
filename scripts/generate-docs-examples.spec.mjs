@@ -92,6 +92,122 @@ test('the generated catalog exposes the published example and its component docu
   ]);
 });
 
+test('an inline demo in published prose is indexed with its marker and NgDoc options', async (t) => {
+  const project = fixture(t);
+  addPage(project, {
+    markdown: `---
+keyword: TileLayer
+---
+
+## Inland tiles
+
+<!-- example-id: inline-tiles -->
+Try this map. {{- (NgDocActions[('demo')])('WolTileExampleComponent', inputs={zoom: 3}) -}}
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(await project.catalog(), [
+    {
+      id: 'inline-tiles',
+      title: 'Inland tiles',
+      componentTitle: 'Tile layer',
+      componentRoute: '/components/layers/map-tiles',
+      demoKey: 'WolTileExampleComponent',
+      inputs: { zoom: 3 },
+    },
+  ]);
+});
+
+test('an inline demo without a marker fails the build with its Markdown location', (t) => {
+  const project = fixture(t);
+  addPage(project, {
+    markdown: `---
+keyword: TileLayer
+---
+
+### Inline tiles
+
+Try this map. {{ NgDocActions.demo('WolTileExampleComponent') }}
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 1);
+  assert.match(
+    result.stderr,
+    /layer\/tile\/docs\/usage\.md:7: missing example-id for WolTileExampleComponent/,
+  );
+});
+
+test('two published calls on one line cannot share a marker', (t) => {
+  const project = fixture(t);
+  const demo = '{{ NgDocActions.demo("WolTileExampleComponent") }}';
+  addPage(project, {
+    markdown: `### Inline tiles
+
+<!-- example-id: inline-tiles -->
+Compare ${demo} and ${demo}.
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 1);
+  assert.match(
+    result.stderr,
+    /layer\/tile\/docs\/usage\.md:4: missing example-id for WolTileExampleComponent/,
+  );
+});
+
+test('template comments cannot hide a published inline call inside Markdown code', async (t) => {
+  const project = fixture(t);
+  addPage(project, {
+    markdown: `### Local tiles
+
+<!-- example-id: local-tiles -->
+Try {# \` #}{{ NgDocActions.demo('WolTileExampleComponent') }}{# \` #}.
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal((await project.catalog())[0].id, 'local-tiles');
+});
+
+test('literal code and comments do not require example IDs', async (t) => {
+  const project = fixture(t);
+  const demo = '{{ NgDocActions.demo("WolTileExampleComponent") }}';
+  addPage(project, {
+    markdown: `### Local tiles
+
+An inline snippet \`${demo}\` and a comment <!-- ${demo} -->.
+
+> ~~~markdown
+> ### This code is not a heading
+> ${demo}
+> ~~~
+
+{# ${demo} #}
+{% raw %}${demo}{% endraw %}
+
+<!-- example-id: local-tiles -->
+Try this map. ${demo}
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 0, result.stderr);
+  const catalog = await project.catalog();
+  assert.equal(catalog.length, 1);
+  assert.equal(catalog[0].title, 'Local tiles');
+});
+
 test('separate examples retain the literal inputs of each published demo call', async (t) => {
   const project = fixture(t);
   addPage(project, {

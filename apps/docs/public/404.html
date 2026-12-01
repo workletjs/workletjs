@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workletjs</title>
+  </head>
+  <body>
+    <p id="missing-page" hidden>Page not found. <a href="/">Go to Workletjs</a>.</p>
+    <noscript><a href="/">Go to Workletjs</a></noscript>
+    <script type="module">
+      async function loadBuild() {
+        const prefix = location.pathname.split('/')[1];
+        const version = /^v\d+\.\d+\.\d+(?:-[\da-zA-Z.-]+)?(?:\+[\da-zA-Z.-]+)?$/;
+        const base = prefix === 'preview' || version.test(prefix) ? `/${prefix}/` : '/';
+        const response = await fetch(`${base}index.html`, { redirect: 'error' });
+        if (!response.ok) return false;
+
+        const index = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (index.querySelector('base')?.getAttribute('href') !== base) return false;
+
+        // Mount the selected build at the current URL so its router sees the original route.
+        const scripts = [...index.scripts];
+        document.head.replaceChildren(...index.head.childNodes);
+        document.body.replaceChildren(...index.body.childNodes);
+        for (const source of scripts) {
+          const script = document.createElement('script');
+          script.async = false;
+          for (const { name, value } of source.attributes) script.setAttribute(name, value);
+          script.textContent = source.textContent;
+          source.replaceWith(script);
+        }
+        return true;
+      }
+
+      if (!(await loadBuild().catch(() => false))) {
+        document.getElementById('missing-page').hidden = false;
+      }
+    </script>
+  </body>
+</html>
