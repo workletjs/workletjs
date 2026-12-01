@@ -10,6 +10,12 @@ export const APP_ROUTES: Route[] = [
     loadChildren: () => import('./pages/components/components.routes'),
   },
   {
+    path: 'examples',
+    title: 'Examples',
+    data: { ngDocTitle: 'category' },
+    loadChildren: () => import('./pages/examples/examples.routes'),
+  },
+  {
     path: '',
     loadChildren: () => import('./pages/landing/landing.routes'),
     pathMatch: 'full',

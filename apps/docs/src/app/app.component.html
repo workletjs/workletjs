@@ -1,34 +1,73 @@
 <ng-doc-root
-  [sidebar]="!isLandingPage()"
+  [sidebar]="hasDocumentationSidebar()"
   [noWidthLimit]="isLandingPage()"
   [footerContent]="footerContent"
 >
-  <ng-doc-navbar [hamburger]="!isLandingPage()">
+  <ng-doc-navbar
+    class="max-sm:[--ng-doc-space-4:var(--ng-doc-space-2)]"
+    [hamburger]="hasDocumentationSidebar()"
+  >
     <a
       class="text-slate-800 no-underline dark:text-slate-200"
       routerLink="/"
       aria-label="Workletjs Home"
       ngDocNavbarLeft
     >
-      <h3 class="m-0 flex items-center text-2xl">
-        <img class="mr-2 h-9" src="workletjs.png" alt="workletjs" width="36" height="36" />
-        <span class="font-nunito font-extrabold">Workletjs</span>
+      <h3 class="m-0 flex items-center gap-(--ng-doc-space-2) text-2xl max-sm:text-lg">
+        <img class="h-9 shrink-0" src="workletjs.png" alt="workletjs" width="36" height="36" />
+        <span class="font-nunito font-extrabold [@media(max-width:360px)]:hidden">Workletjs</span>
       </h3>
     </a>
     <nav
-      class="[&>a]:text-ng-doc-text [&>a]:hover:text-ng-doc-heading-color [&>a[aria-current]]:text-ng-doc-primary font-ng-doc-font-family flex gap-5 text-sm font-medium [&>a]:no-underline"
+      class="font-ng-doc-font-family flex gap-(--ng-doc-space-5) text-sm font-medium"
       aria-label="Primary"
       ngDocNavbarCenter
     >
-      <a
-        routerLink="/guides/get-started/overview"
-        [attr.aria-current]="section() === 'guides' ? 'page' : null"
-        >Guides</a
-      >
-      <a routerLink="/components" [attr.aria-current]="section() === 'components' ? 'page' : null"
-        >Components</a
-      >
+      @for (link of primaryLinks; track link.section) {
+        <a
+          class="text-ng-doc-text hover:text-ng-doc-heading-color focus-visible:outline-ng-doc-primary aria-[current=page]:text-ng-doc-primary no-underline focus-visible:outline-2 focus-visible:outline-offset-2 aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+          [routerLink]="link.route"
+          [attr.aria-current]="section() === link.section ? 'page' : null"
+        >
+          {{ link.title }}
+        </a>
+      }
     </nav>
+    <details
+      #siteSections
+      class="group font-ng-doc-font-family relative hidden text-sm font-medium [@media(max-width:1024px)]:block"
+      ngDocNavbarLeft
+    >
+      <summary
+        #sectionsTrigger
+        class="text-ng-doc-text focus-visible:outline-ng-doc-primary flex min-h-9 min-w-9 cursor-pointer list-none items-center justify-center gap-(--ng-doc-space-1) rounded-(--ng-doc-radius-md) px-(--ng-doc-space-1) hover:bg-(--ng-doc-hover-background) focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-details-marker]:hidden"
+        aria-label="Site sections"
+        (keydown.escape)="closeSiteSections(siteSections, sectionsTrigger, $event)"
+      >
+        <span class="max-sm:sr-only">Sections</span>
+        <ng-doc-icon
+          class="shrink-0 rotate-90 group-open:-rotate-90"
+          icon="chevron-right"
+          aria-hidden="true"
+        />
+      </summary>
+      <nav
+        class="border-ng-doc-border-color absolute start-0 top-full z-10 mt-(--ng-doc-space-2) min-w-40 rounded-(--ng-doc-radius-md) border bg-(--ng-doc-background) p-(--ng-doc-space-1) shadow-(--ng-doc-shadow-md)"
+        aria-label="Primary"
+      >
+        @for (link of primaryLinks; track link.section) {
+          <a
+            class="text-ng-doc-text focus-visible:outline-ng-doc-primary aria-[current=page]:text-ng-doc-primary block rounded-(--ng-doc-radius-md) px-(--ng-doc-space-3) py-(--ng-doc-space-2) no-underline hover:bg-(--ng-doc-hover-background) focus-visible:outline-2 focus-visible:-outline-offset-2 aria-[current=page]:underline aria-[current=page]:underline-offset-4"
+            [routerLink]="link.route"
+            [attr.aria-current]="section() === link.section ? 'page' : null"
+            (click)="closeSiteSections(siteSections, sectionsTrigger)"
+            (keydown.escape)="closeSiteSections(siteSections, sectionsTrigger, $event)"
+          >
+            {{ link.title }}
+          </a>
+        }
+      </nav>
+    </details>
     <ng-doc-theme-toggle ngDocNavbarRight />
     <a
       href="https://github.com/workletjs/workletjs"

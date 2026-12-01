@@ -86,6 +86,11 @@ describe('documentation routes', () => {
     expect(harness.routeNativeElement?.textContent).toContain(title);
   });
 
+  it('keeps the Examples path on a direct visit', async () => {
+    await harness.navigateByUrl('/examples');
+    expect(router.url).toBe('/examples');
+  });
+
   it.each([
     ['/guides/get-started/overview', '/components/general/map', 'General'],
     ['/components/general/map', '/guides/reference/angular-cli', 'Reference'],
