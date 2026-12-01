@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Workletjs</title>
+  </head>
+  <body>
+    <main id="missing-page" hidden>
+      <h1>Page not found</h1>
+      <a href="/">Go to Workletjs</a>
+    </main>
+    <noscript><a href="/">Go to Workletjs</a></noscript>
+    <script type="module">
+      async function loadBuild() {
+        const prefix = location.pathname.split('/')[1];
+        const versionTag =
+          /^v(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)\.(?:0|[1-9]\d*)(?:-[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?(?:\+[\da-zA-Z-]+(?:\.[\da-zA-Z-]+)*)?$/;
+        const base = prefix === 'preview' || versionTag.test(prefix) ? '/' + prefix + '/' : '/';
+        const indexUrl = new URL(base + 'index.html', location.origin);
+        const response = await fetch(indexUrl, { mode: 'same-origin', redirect: 'error' });
+        if (!response.ok) return false;
+
+        const index = new DOMParser().parseFromString(await response.text(), 'text/html');
+        if (index.querySelector('base')?.getAttribute('href') !== base) return false;
+
+        // Keep the requested URL so Angular starts on the original route.
+        const scripts = [...index.scripts];
+        document.head.replaceChildren(...index.head.childNodes);
+        document.body.replaceChildren(...index.body.childNodes);
+        for (const source of scripts) {
+          const script = document.createElement('script');
+          script.async = false;
+          for (const { name, value } of source.attributes) script.setAttribute(name, value);
+          script.textContent = source.textContent;
+          source.replaceWith(script);
+        }
+        return true;
+      }
+
+      const missingPage = document.getElementById('missing-page');
+      if (!(await loadBuild().catch(() => false))) {
+        missingPage.hidden = false;
+        document.body.append(missingPage);
+      }
+    </script>
+  </body>
+</html>
