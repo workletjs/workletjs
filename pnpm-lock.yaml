@@ -103,20 +103,20 @@ catalogs:
       version: 8.3.0
   ng-doc:
     '@ng-doc/app':
-      specifier: ~22.1.0
-      version: 22.1.0
+      specifier: ~22.2.1
+      version: 22.2.1
     '@ng-doc/builder':
-      specifier: ~22.1.0
-      version: 22.1.0
+      specifier: ~22.2.1
+      version: 22.2.1
     '@ng-doc/core':
-      specifier: ~22.1.0
-      version: 22.1.0
+      specifier: ~22.2.1
+      version: 22.2.1
     '@ng-doc/keywords-loaders':
-      specifier: ~22.1.0
-      version: 22.1.0
+      specifier: ~22.2.1
+      version: 22.2.1
     '@ng-doc/ui-kit':
-      specifier: ~22.1.0
-      version: 22.1.0
+      specifier: ~22.2.1
+      version: 22.2.1
   nx:
     '@nx/angular':
       specifier: 23.3.0
@@ -314,13 +314,13 @@ importers:
         version: 9.37.0
       '@ng-doc/app':
         specifier: catalog:ng-doc
-        version: 22.1.0(f59e13771372e03ee1291ebbe775ba7e)
+        version: 22.2.1(f59e13771372e03ee1291ebbe775ba7e)
       '@ng-doc/core':
         specifier: catalog:ng-doc
-        version: 22.1.0
+        version: 22.2.1
       '@ng-doc/ui-kit':
         specifier: catalog:ng-doc
-        version: 22.1.0(e23afe86d65026d331c92afbe5f255b1)
+        version: 22.2.1(e23afe86d65026d331c92afbe5f255b1)
       '@nx/angular':
         specifier: catalog:nx
         version: 23.3.0(ce2c0fafa37d009b7f21ba86050bc2be)
@@ -522,10 +522,10 @@ importers:
         version: 22.2.2(@angular/compiler@22.2.2)(typescript@6.0.3)
       '@ng-doc/builder':
         specifier: catalog:ng-doc
-        version: 22.1.0(b6848c9f52c767a6afdb320369387d5e)
+        version: 22.2.1(b6848c9f52c767a6afdb320369387d5e)
       '@ng-doc/keywords-loaders':
         specifier: catalog:ng-doc
-        version: 22.1.0(encoding@0.1.13)
+        version: 22.2.1(encoding@0.1.13)
       '@nx/vite':
         specifier: catalog:nx
         version: 23.3.0(d412d0fd55a640864926d2b95e5a539e)
@@ -3108,8 +3108,8 @@ packages:
       '@emnapi/core': ^1.7.1
       '@emnapi/runtime': ^1.7.1
 
-  '@ng-doc/app@22.1.0':
-    resolution: {integrity: sha512-3o0I3JU1RpCdzte5456/2nyovS1wV18EviUmBshl0ilbFjTueCvnnkF3DX+oFe1NEzfqhTiz2XiAnb0NX9bM0A==}
+  '@ng-doc/app@22.2.1':
+    resolution: {integrity: sha512-PuS9fOfFZQ41plokutuAhEz1c2fNJYD1DcRChNveA25LaZ07K0qNWAxGtE6nCrH3kyhrl2dVnUObXeTJ8UylhA==}
     peerDependencies:
       '@angular/cdk': '>=22.0.0 < 23.0.0'
       '@angular/common': '>=22.0.0 < 23.0.0'
@@ -3119,9 +3119,9 @@ packages:
       di-controls: 2.1.0
       rxjs: ^7.0.0
 
-  '@ng-doc/builder@22.1.0':
-    resolution: {integrity: sha512-V2k+4wjWt4kav8T/SoWwH8FZ2JWxFgfHWdxslbaDYSEUeekUYVLZ4QG7MUdBcC8m+hXQoP46+NDlXWfwFsWGpA==}
-    engines: {node: '>=24.15.0 <25'}
+  '@ng-doc/builder@22.2.1':
+    resolution: {integrity: sha512-SbGislTG5BZ1CnTi64MZcfdkMMBvOnokmnXx48n4BL+WsMp/kGlCTmnDkxX812sVFRVs1zMNEz6aKSxPj0BEVQ==}
+    engines: {node: '>=24.15.0 <25 || >=26.0.0 <27'}
     hasBin: true
     peerDependencies:
       '@analogjs/vite-plugin-angular': ^2.8.0
@@ -3139,14 +3139,14 @@ packages:
       vite:
         optional: true
 
-  '@ng-doc/core@22.1.0':
-    resolution: {integrity: sha512-LH++HLAte8Vfb297lmOHPef0lt7UFvSmPiuI2xOp8xGFw3qgBIJpeOef0hyP4bMCVKWBOLAJ4vQnTL6eKKUWyg==}
+  '@ng-doc/core@22.2.1':
+    resolution: {integrity: sha512-14nwR/Kuh9QLYOmCyDXnhpx36UjZ/cm7SLL+EEkAlZ+c83QmlT4V/M3VuSMAbG1+0Sgd+rTtXLB7z4wkBcqx6A==}
 
-  '@ng-doc/keywords-loaders@22.1.0':
-    resolution: {integrity: sha512-vG+yid6PHb28LWllF4OYCV7qqzGdOkq8M8IUDQHEbTTRy414q3d9K4ZNHeq4aYiiCzOfrm4izI4LZZ5zIHLKxA==}
+  '@ng-doc/keywords-loaders@22.2.1':
+    resolution: {integrity: sha512-O5jVInBZrk0kHJ/cKSWfkvGSo6ObhrkvvFdKQNuo/L35s7O/2krsovZsBsHelB6CLznz2Iyu+i8DzYwJfPgjHA==}
 
-  '@ng-doc/ui-kit@22.1.0':
-    resolution: {integrity: sha512-qlEDstlZmKkHWcvA2gsieTvJCV4AdhZkTQUw/po/XmMj0HXvdmXT9ajJiLofaqtxxAtKEYxcZc4qiQoQKtlURg==}
+  '@ng-doc/ui-kit@22.2.1':
+    resolution: {integrity: sha512-roKo/QM2q/BYMLID8HCHKGJlkxR97mloZ8TPabUIXhwpk3JKSCg7ZYd4uzf855I/ANeWYD8GJeVrQ32/Zdwxzg==}
     peerDependencies:
       '@angular/cdk': '>=22.0.0 < 23.0.0'
       '@angular/common': '>=22.0.0 < 23.0.0'
@@ -3155,8 +3155,8 @@ packages:
       di-controls: 2.1.0
       rxjs: ^7.0.0
 
-  '@ng-doc/utils@22.1.0':
-    resolution: {integrity: sha512-k4370K+nVofU7wCLJ+PmUJ+qpCIZH7LrsDS69Y5hWPc4UKSVgIoyCX4MAgX9IMlVIEycmO3ESw68VPeQbTE77w==}
+  '@ng-doc/utils@22.2.1':
+    resolution: {integrity: sha512-bpQMiU+3B9t2x7NWKOf5zFEzMLbXtofr0z6fvkW3I144l9aNB07YJr/hA0pqSfGu4G4Zh4OjHg5Oq38JFNeMEg==}
 
   '@ng-web-apis/common@5.1.0':
     resolution: {integrity: sha512-omhjrojnwgJXIPT4H4sLruqCSGlWeLLuIAUkDB+fIARd1shT0vYmA9qugaNd54XmLOnL7Hu97FYkXnULFyT85w==}
@@ -4852,9 +4852,6 @@ packages:
 
   '@types/hast@2.3.10':
     resolution: {integrity: sha512-McWspRw8xx8J9HurkVBfYj0xKoE25tOFlHGdx4MJ5xORQrMGZNqJhVQWaIbm6Oyla5kYOXtDiopzKRJzEOkwJw==}
-
-  '@types/hast@3.0.4':
-    resolution: {integrity: sha512-WPs+bbQw5aCj+x6laNGWLH3wviHtoCv/P3+otBhbOhJgG8qtpdAMlTCxLtsTWA7LH1Oh/bFCHsBn0TPS5m30EQ==}
 
   '@types/hast@3.0.5':
     resolution: {integrity: sha512-rp/ezSWaD1m44dPKICGhiskI13nVr7qTloFwDa/IYkhhf5nzwP+zIQcIJh3WIFSBOy/H1PzB40jPjMDksN4F+g==}
@@ -13499,14 +13496,14 @@ snapshots:
       '@tybys/wasm-util': 0.10.3
     optional: true
 
-  '@ng-doc/app@22.1.0(f59e13771372e03ee1291ebbe775ba7e)':
+  '@ng-doc/app@22.2.1(f59e13771372e03ee1291ebbe775ba7e)':
     dependencies:
       '@angular/cdk': 22.2.2(506da71586eb9034f6fcd06e40f5d920)
       '@angular/common': 22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2)
       '@angular/core': 22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)
       '@angular/router': 22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/platform-browser@22.2.2(@angular/animations@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(rxjs@7.8.2)
-      '@ng-doc/core': 22.1.0
-      '@ng-doc/ui-kit': 22.1.0(e23afe86d65026d331c92afbe5f255b1)
+      '@ng-doc/core': 22.2.1
+      '@ng-doc/ui-kit': 22.2.1(e23afe86d65026d331c92afbe5f255b1)
       '@ng-web-apis/common': 5.1.0(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@types/dom-speech-recognition@0.0.7)(rxjs@7.8.2)
       '@orama/plugin-match-highlight': 2.0.17
       '@orama/stemmers': 2.0.17
@@ -13519,14 +13516,14 @@ snapshots:
       - '@taiga-ui/polymorpheus'
       - supports-color
 
-  '@ng-doc/builder@22.1.0(b6848c9f52c767a6afdb320369387d5e)':
+  '@ng-doc/builder@22.2.1(b6848c9f52c767a6afdb320369387d5e)':
     dependencies:
       '@angular-devkit/architect': 0.2202.2(chokidar@5.0.0)
       '@angular-devkit/core': 22.2.2(chokidar@5.0.0)
       '@angular/build': 22.2.2(@angular/compiler-cli@22.2.2(@angular/compiler@22.2.2)(typescript@6.0.3))(@angular/compiler@22.2.2)(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/platform-browser@22.2.2(@angular/animations@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(@types/node@20.19.9)(istanbul-lib-instrument@6.0.3)(jiti@2.6.1)(less@4.6.4)(ng-packagr@22.2.4(@angular/compiler-cli@22.2.2(@angular/compiler@22.2.2)(typescript@6.0.3))(oxc-resolver@11.19.1(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1))(tailwindcss@4.1.16)(tslib@2.8.1)(typescript@6.0.3))(postcss@8.5.6)(rollup@4.60.2)(tailwindcss@4.1.16)(terser@5.46.2)(tslib@2.8.1)(typescript@6.0.3)(vitest@4.0.9)(yaml@2.9.0)
       '@microsoft/tsdoc': 0.15.1
-      '@ng-doc/core': 22.1.0
-      '@ng-doc/utils': 22.1.0
+      '@ng-doc/core': 22.2.1
+      '@ng-doc/utils': 22.2.1
       '@orama/orama': 2.0.17
       '@orama/plugin-parsedoc': 2.0.17
       '@parcel/watcher': 2.6.0
@@ -13585,38 +13582,39 @@ snapshots:
       - chokidar
       - supports-color
 
-  '@ng-doc/core@22.1.0':
+  '@ng-doc/core@22.2.1':
     dependencies:
       css-what: 6.1.0
       esthetic: 0.5.6-beta.1
       posthtml-parser: 0.11.0
       posthtml-render: 3.0.0
 
-  '@ng-doc/keywords-loaders@22.1.0(encoding@0.1.13)':
+  '@ng-doc/keywords-loaders@22.2.1(encoding@0.1.13)':
     dependencies:
-      '@ng-doc/core': 22.1.0
+      '@ng-doc/core': 22.2.1
       node-fetch: 2.6.11(encoding@0.1.13)
     transitivePeerDependencies:
       - encoding
 
-  '@ng-doc/ui-kit@22.1.0(e23afe86d65026d331c92afbe5f255b1)':
+  '@ng-doc/ui-kit@22.2.1(e23afe86d65026d331c92afbe5f255b1)':
     dependencies:
       '@angular/cdk': 22.2.2(506da71586eb9034f6fcd06e40f5d920)
       '@angular/common': 22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2)
       '@angular/core': 22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)
-      '@ng-doc/core': 22.1.0
+      '@ng-doc/core': 22.2.1
       '@taiga-ui/polymorpheus': 5.0.1(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/platform-browser@22.2.2(@angular/animations@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))
       di-controls: 2.1.0(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/forms@22.2.2(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@angular/platform-browser@22.2.2(@angular/animations@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2)))(rxjs@7.8.2))(rxjs@7.8.2)
       rxjs: 7.8.2
       tslib: 2.8.1
 
-  '@ng-doc/utils@22.1.0':
+  '@ng-doc/utils@22.2.1':
     dependencies:
       '@shikijs/rehype': 4.5.0
       chalk: 5.2.0
       github-slugger: 2.0.0
       hast-util-has-property: 3.0.0
       hast-util-heading-rank: 3.0.0
+      hast-util-is-element: 3.0.0
       hast-util-to-string: 3.0.0
       rehype: 13.0.1
       rehype-format: 5.0.0
@@ -13628,6 +13626,7 @@ snapshots:
       unified: 11.0.5
       unist-util-filter: 5.0.1
       unist-util-visit: 5.0.0
+      unist-util-visit-parents: 6.0.2
 
   '@ng-web-apis/common@5.1.0(@angular/common@22.2.2(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(rxjs@7.8.2))(@angular/core@22.2.2(@angular/compiler@22.2.2)(rxjs@7.8.2)(zone.js@0.16.2))(@types/dom-speech-recognition@0.0.7)(rxjs@7.8.2)':
     dependencies:
@@ -15118,10 +15117,6 @@ snapshots:
   '@types/hast@2.3.10':
     dependencies:
       '@types/unist': 2.0.11
-
-  '@types/hast@3.0.4':
-    dependencies:
-      '@types/unist': 3.0.3
 
   '@types/hast@3.0.5':
     dependencies:
@@ -17744,7 +17739,7 @@ snapshots:
 
   hast-util-embedded@3.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       hast-util-is-element: 3.0.0
 
   hast-util-from-html@1.0.2:
@@ -17757,7 +17752,7 @@ snapshots:
 
   hast-util-from-html@2.0.3:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       devlop: 1.1.0
       hast-util-from-parse5: 8.0.3
       parse5: 7.3.0
@@ -17776,7 +17771,7 @@ snapshots:
 
   hast-util-from-parse5@8.0.3:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       '@types/unist': 3.0.3
       devlop: 1.1.0
       hastscript: 9.0.1
@@ -17793,15 +17788,15 @@ snapshots:
 
   hast-util-has-property@3.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
 
   hast-util-heading-rank@3.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
 
   hast-util-is-body-ok-link@3.0.1:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
 
   hast-util-is-conditional-comment@2.0.0:
     dependencies:
@@ -17822,7 +17817,7 @@ snapshots:
 
   hast-util-is-element@3.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
 
   hast-util-is-event-handler@2.0.0: {}
 
@@ -17838,11 +17833,11 @@ snapshots:
 
   hast-util-parse-selector@4.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
 
   hast-util-phrasing@3.0.1:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       hast-util-embedded: 3.0.0
       hast-util-has-property: 3.0.0
       hast-util-is-body-ok-link: 3.0.1
@@ -17896,7 +17891,7 @@ snapshots:
 
   hast-util-to-html@9.0.5:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       '@types/unist': 3.0.3
       ccount: 2.0.1
       comma-separated-tokens: 2.0.3
@@ -17923,7 +17918,7 @@ snapshots:
 
   hast-util-to-string@3.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
 
   hast-util-to-string@3.0.1:
     dependencies:
@@ -17933,7 +17928,7 @@ snapshots:
 
   hast-util-whitespace@3.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
 
   hastscript@7.2.0:
     dependencies:
@@ -17945,7 +17940,7 @@ snapshots:
 
   hastscript@9.0.1:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       comma-separated-tokens: 2.0.3
       hast-util-parse-selector: 4.0.0
       property-information: 7.1.0
@@ -18864,14 +18859,14 @@ snapshots:
 
   mdast-util-to-hast@13.2.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       '@types/mdast': 4.0.4
       '@ungap/structured-clone': 1.3.0
       devlop: 1.1.0
       micromark-util-sanitize-uri: 2.0.1
       trim-lines: 3.0.1
       unist-util-position: 5.0.0
-      unist-util-visit: 5.0.0
+      unist-util-visit: 5.1.0
       vfile: 6.0.3
 
   mdast-util-to-string@3.2.0:
@@ -20138,7 +20133,7 @@ snapshots:
 
   rehype-format@5.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       hast-util-embedded: 3.0.0
       hast-util-is-element: 3.0.0
       hast-util-phrasing: 3.0.1
@@ -20269,7 +20264,7 @@ snapshots:
 
   rehype-minify-whitespace@6.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       hast-util-embedded: 3.0.0
       hast-util-is-element: 3.0.0
       hast-util-whitespace: 3.0.0
@@ -20292,7 +20287,7 @@ snapshots:
 
   rehype-parse@9.0.0:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       hast-util-from-html: 2.0.3
       unified: 11.0.5
 
@@ -20389,7 +20384,7 @@ snapshots:
 
   rehype-stringify@10.0.1:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       hast-util-to-html: 9.0.5
       unified: 11.0.5
 
@@ -20408,7 +20403,7 @@ snapshots:
 
   rehype@13.0.1:
     dependencies:
-      '@types/hast': 3.0.4
+      '@types/hast': 3.0.5
       rehype-parse: 9.0.0
       rehype-stringify: 10.0.1
       unified: 11.0.5

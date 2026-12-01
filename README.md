@@ -55,7 +55,7 @@ published separately.
 
 ### Documentation builds and engine fallback
 
-The docs app uses the NgDoc 22.1 Vite engine. `pnpm build:docs` builds for `/`; the preview shortcut
+The docs app uses the NgDoc 22.2 Vite engine. `pnpm build:docs` builds for `/`; the preview shortcut
 builds for `/preview/`. For another deployment path, set `DOCS_BASE_HREF` with leading and trailing
 slashes:
 
