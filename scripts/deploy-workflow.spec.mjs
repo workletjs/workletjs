@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
@@ -66,6 +68,14 @@ test('gates latest deploys on stable versions only', () => {
   );
 });
 
+test('preserves prefixed deployments and the shared fallback when publishing a release', () => {
+  const latest =
+    deployWorkflow.match(/  deploy-latest:\n[\s\S]*?(?=\n  deploy-version:)/)?.[0] ?? '';
+  assert.match(latest, /keep_files:\s+true/);
+  assert.doesNotMatch(latest, /destination_dir:/);
+  assert.doesNotMatch(deployWorkflow, /cp .*index\.html .*404\.html/);
+});
+
 test('serializes deploy jobs that push to the shared pages repository', () => {
   const sharedConcurrencyGroup =
     /concurrency:\n\s+group:\s+pages-deploy-\$\{\{ github\.workflow \}\}-\$\{\{ needs\.resolve-deploy-metadata\.outputs\.tag_name \}\}\n\s+cancel-in-progress:\s+false/;
@@ -107,18 +117,40 @@ test('deploys versioned docs from resolved tag metadata', () => {
   );
 });
 
-test('keeps the preview command and Pages fallback on the preview deployment path', () => {
+test('publishes preview assets under preview and the shared fallback at the site root', (t) => {
   assert.equal(
     workspacePackage.scripts['build:docs-preview'],
     'DOCS_BASE_HREF=/preview/ nx build docs',
   );
   assert.match(previewWorkflow, /run:\s+pnpm run build:docs-preview/);
-  assert.match(previewWorkflow, /destination_dir:\s+preview/);
-  assert.match(previewWorkflow, /publish_dir:\s+\.\/dist\/apps\/docs\/browser/);
-  assert.match(
-    previewWorkflow,
-    /cp \.\/dist\/apps\/docs\/browser\/index\.html \.\/dist\/apps\/docs\/browser\/404\.html/,
-  );
+  assert.match(previewWorkflow, /keep_files:\s+true/);
+  assert.doesNotMatch(previewWorkflow, /destination_dir:/);
+
+  const stagingScript = previewWorkflow.match(
+    /- name: Stage the preview and site-wide fallback\n\s+run: \|\n((?: {10}[^\n]*\n)+)/,
+  )?.[1];
+  const publishDir = previewWorkflow.match(/publish_dir:\s+(\S+)/)?.[1];
+  assert.ok(stagingScript);
+  assert.ok(publishDir);
+
+  const workspace = mkdtempSync(join(tmpdir(), 'workletjs-preview-'));
+  t.after(() => rmSync(workspace, { recursive: true, force: true }));
+  const output = join(workspace, 'dist/apps/docs/browser');
+  mkdirSync(join(output, 'assets'), { recursive: true });
+  writeFileSync(join(output, 'index.html'), 'preview application');
+  writeFileSync(join(output, '404.html'), 'shared fallback');
+  writeFileSync(join(output, 'assets/main.js'), 'preview assets');
+
+  const result = spawnSync('bash', ['-e', '-c', stagingScript], {
+    cwd: workspace,
+    encoding: 'utf8',
+  });
+  assert.equal(result.status, 0, result.stderr);
+  const published = join(workspace, publishDir);
+  assert.equal(readFileSync(join(published, '404.html'), 'utf8'), 'shared fallback');
+  assert.equal(readFileSync(join(published, 'preview/index.html'), 'utf8'), 'preview application');
+  assert.equal(readFileSync(join(published, 'preview/assets/main.js'), 'utf8'), 'preview assets');
+  assert.equal(existsSync(join(published, 'preview/404.html')), false);
 });
 
 test('PR checks build both the component library and production documentation', () => {
