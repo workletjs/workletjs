@@ -21,6 +21,25 @@ function fixture(t) {
   }
 
   write(
+    'tsconfig.base.json',
+    JSON.stringify({
+      compilerOptions: {
+        baseUrl: '.',
+        module: 'preserve',
+        moduleResolution: 'bundler',
+        paths: { '@workletjs/ngx-openlayers/*': ['packages/ngx-openlayers/*'] },
+      },
+    }),
+  );
+  write(
+    'apps/docs/tsconfig.app.json',
+    JSON.stringify({
+      extends: '../../tsconfig.base.json',
+      include: ['../../packages/ngx-openlayers/**/ng-doc.page.ts'],
+    }),
+  );
+
+  write(
     'packages/ngx-openlayers/ng-doc/ng-doc.category.ts',
     `const category = { title: 'Components', route: 'components' };
 export default category;`,
@@ -99,6 +118,7 @@ function addPage(
     componentTitle = 'Tile layer',
     className = 'WolTileExampleComponent',
     demoKey = className,
+    demoImport = './examples',
     selector = 'wol-local-tiles-example',
     markdown = `### Local tiles
 
@@ -112,7 +132,7 @@ Load **city** tiles with \`view\`.
   project.write(
     `${page}/ng-doc.page.ts`,
     `import category from '../../ng-doc/layers/ng-doc.category';
-import { PublishedDemo } from './examples';
+import { PublishedDemo } from '${demoImport}';
 const page = {
   title: '${componentTitle}',
   category,
@@ -152,6 +172,45 @@ test('a published component example exposes its selector and plain-text summary'
       componentRoute: '/components/layers/map-tiles',
     },
   ]);
+});
+
+test('only rendered Nunjucks branches and invoked macros publish examples', async (t) => {
+  const project = fixture(t);
+  addPage(project, {
+    markdown: `{% macro unused() %}{{ NgDocActions.demo('UnusedDemo') }}{% endmacro %}
+{% macro published() %}{{ NgDocActions.demo('WolTileExampleComponent') }}{% endmacro %}
+{% if false %}
+### Hidden tiles
+
+This example is not published. {{ NgDocActions.demo('HiddenDemo') }}
+{% else %}
+### Local tiles
+
+Load city tiles. {{ published() }}
+{% endif %}
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    (await project.catalog()).map(({ id, title, summary }) => ({ id, title, summary })),
+    [{ id: 'wol-local-tiles-example', title: 'Local tiles', summary: 'Load city tiles.' }],
+  );
+});
+
+test('a registered demo can be imported through the docs workspace path alias', async (t) => {
+  const project = fixture(t);
+  addPage(project, { demoImport: '@workletjs/ngx-openlayers/layer/tile/examples' });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    (await project.catalog()).map(({ id }) => id),
+    ['wol-local-tiles-example'],
+  );
 });
 
 test('a detail loads its component, complete description, inputs and NgDoc sources in both engines', async (t) => {
