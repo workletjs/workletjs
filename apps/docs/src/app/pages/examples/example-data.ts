@@ -18,3 +18,8 @@ export interface ExampleDetails {
 }
 
 export type ExampleLoader = () => Promise<ExampleDetails>;
+
+export interface ResolvedExample {
+  readonly entry: ExampleCatalogEntry;
+  readonly details: ExampleDetails;
+}

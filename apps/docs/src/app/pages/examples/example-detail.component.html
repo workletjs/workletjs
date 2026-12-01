@@ -1,0 +1,58 @@
+<article
+  class="text-ng-doc-text font-ng-doc-font-family mx-auto w-full max-w-6xl px-(--ng-doc-space-4) pt-(--ng-doc-space-6) pb-(--ng-doc-space-12) sm:px-(--ng-doc-app-horizontal-padding)"
+>
+  <header class="mb-(--ng-doc-space-4)">
+    <a
+      class="text-ng-doc-primary focus-visible:outline-ng-doc-primary inline-block text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+      routerLink="/examples"
+      [queryParams]="returnQueryParams"
+    >
+      Back to examples
+    </a>
+    <h1
+      class="text-ng-doc-heading-color mt-(--ng-doc-space-2) text-3xl font-semibold tracking-tight sm:text-4xl"
+    >
+      {{ example?.entry.title ?? 'Example not found' }}
+    </h1>
+    @if (example; as activeExample) {
+      <a
+        class="text-ng-doc-primary focus-visible:outline-ng-doc-primary mt-(--ng-doc-space-1) inline-block text-sm underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2"
+        [routerLink]="activeExample.entry.componentRoute"
+      >
+        {{ activeExample.entry.componentTitle }} documentation
+      </a>
+    }
+  </header>
+
+  @if (example; as activeExample) {
+    <div class="min-w-0">
+      <ng-container
+        *ngComponentOutlet="activeExample.details.component; inputs: activeExample.details.inputs"
+      />
+    </div>
+
+    <div
+      class="[&_a]:text-ng-doc-primary mt-(--ng-doc-space-4) space-y-(--ng-doc-space-2) leading-(--ng-doc-text-md-line-height) wrap-anywhere [&_a]:underline [&_a]:underline-offset-2 [&_code]:font-mono [&_ol]:list-decimal [&_ol]:ps-(--ng-doc-space-4) [&_ul]:list-disc [&_ul]:ps-(--ng-doc-space-4)"
+      [innerHTML]="activeExample.details.descriptionHtml"
+    ></div>
+
+    <section class="mt-(--ng-doc-space-6) min-w-0" aria-labelledby="example-source-title">
+      <h2
+        id="example-source-title"
+        class="text-ng-doc-heading-color mb-(--ng-doc-space-3) text-xl font-semibold"
+      >
+        Source code
+      </h2>
+      <div class="min-w-0 space-y-(--ng-doc-space-3)">
+        @for (source of activeExample.details.sources; track source) {
+          <ng-doc-code
+            class="block min-w-0 [--ng-doc-code-margin:0] [&_pre]:overflow-x-auto"
+            [name]="source.title"
+            [icon]="source.icon"
+            [html]="source.code"
+          />
+        }
+      </div>
+    </section>
+  }
+</article>
