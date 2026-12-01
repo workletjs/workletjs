@@ -204,7 +204,7 @@ class CatalogCompiler extends compiler.Compiler {
 
 const templateEnvironment = new Environment([], { autoescape: false });
 const omitMarkup = () => '';
-const templateContext = {
+const templateActions = {
   NgDocActions: { demoPane: omitMarkup, playground: omitMarkup },
   NgDocApi: { api: omitMarkup, details: omitMarkup },
   JSDoc: { description: omitMarkup, tag: omitMarkup, tags: omitMarkup, hasTag: omitMarkup },
@@ -222,15 +222,16 @@ function plainText(token) {
     .trim();
 }
 
-function publishedSections(content, file) {
+function publishedSections(content, file, ngDocPage) {
   const catalogCompiler = new CatalogCompiler(file);
   let markdown;
   try {
     catalogCompiler.compile(parser.parse(content, [ngDocIndex]));
     const obj = compileFunction(catalogCompiler.getCode(), [], { filename: file })();
-    markdown = new Template({ type: 'code', obj }, templateEnvironment, file).render(
-      templateContext,
-    );
+    markdown = new Template({ type: 'code', obj }, templateEnvironment, file).render({
+      ...templateActions,
+      NgDocPage: ngDocPage,
+    });
   } catch (error) {
     throw new Error(`${file}: ${error.message}`, { cause: error });
   }
@@ -254,12 +255,12 @@ function publishedSections(content, file) {
   return sections.filter(({ calls }) => calls.length);
 }
 
-function readExamples(file, componentRoute) {
+function readExamples(file, componentRoute, ngDocPage) {
   const markdown = readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
   const { content } = matter(markdown);
   const lineOffset = markdown.split('\n').length - content.split('\n').length;
 
-  return publishedSections(content, file).flatMap(({ heading, blocks, calls }) => {
+  return publishedSections(content, file, ngDocPage).flatMap(({ heading, blocks, calls }) => {
     const summary = blocks
       .filter((block) => block.type === 'paragraph')
       .map(plainText)
@@ -395,15 +396,26 @@ function discoverExamples() {
     const { file, declaration } = page;
     const markdown = valueOf(declaration, 'mdFile');
     if (!markdown) continue;
-    const markdownFiles = ts.isArrayLiteralExpression(markdown) ? markdown.elements : [markdown];
+    const usesMarkdownList = ts.isArrayLiteralExpression(markdown);
+    const markdownFiles = (usesMarkdownList ? markdown.elements : [markdown]).map((element) =>
+      literalString(element, file, 'mdFile'),
+    );
     const demos = valueOf(declaration, 'demos');
     const registrations = demos && ts.isObjectLiteralExpression(demos) ? demos.properties : [];
     const routePath = '/' + route.join('/');
     const componentTitle = literalString(valueOf(declaration, 'title'), file, 'title');
+    const configuredRoute = valueOf(declaration, 'route');
+    const ngDocPage = {
+      title: componentTitle,
+      mdFile: usesMarkdownList ? markdownFiles : markdownFiles[0],
+      ...(configuredRoute && ts.isStringLiteralLike(configuredRoute)
+        ? { route: configuredRoute.text }
+        : {}),
+    };
 
     for (const markdownFile of markdownFiles) {
-      const markdownPath = resolve(dirname(file), literalString(markdownFile, file, 'mdFile'));
-      for (const example of readExamples(markdownPath, routePath)) {
+      const markdownPath = resolve(dirname(file), markdownFile);
+      for (const example of readExamples(markdownPath, routePath, ngDocPage)) {
         const { demoKey, title, summary, descriptionHtml, inputs, location } = example;
         const registration = registrations.find((property) => nameOf(property) === demoKey);
         if (
