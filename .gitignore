@@ -72,6 +72,7 @@ vitest.config.*.timestamp*
 
 # NgDoc cache
 /.cache/ng-doc
+/.cache/docs-examples
 
 # NgDoc files of the legacy builders
 /ng-doc-legacy

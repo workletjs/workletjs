@@ -1,6 +1,13 @@
 {
   "extends": "./tsconfig.json",
   "compilerOptions": {
+    "paths": {
+      "@ng-doc/generated": ["apps/docs/src/testing/ng-doc-generated.ts"],
+      "@ng-doc/generated/*": ["ng-doc/docs/*"],
+      "@workletjs/docs-examples/catalog": ["apps/docs/src/testing/example-catalog.ts"],
+      "@workletjs/docs-examples/loaders": ["apps/docs/src/testing/example-loaders.ts"],
+      "@workletjs/ngx-openlayers/*": ["packages/ngx-openlayers/*"]
+    },
     "outDir": "../../dist/out-tsc",
     "types": ["vitest/globals", "vitest/importMeta", "vite/client", "node", "vitest"]
   },
@@ -18,6 +25,7 @@
     "src/**/*.test.jsx",
     "src/**/*.spec.jsx",
     "src/**/*.d.ts",
+    "src/testing/**/*.ts",
     "ng-doc/**/*.ts"
   ],
   "files": ["src/test-setup.ts"]

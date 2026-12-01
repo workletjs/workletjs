@@ -63,10 +63,11 @@ slashes:
 DOCS_BASE_HREF=/v22.2.0/ pnpm build:docs
 ```
 
-The output is `dist/apps/docs/browser`. The deployment workflows copy `index.html` to `404.html` for
-GitHub Pages deep-link fallback. PR checks build both the library and the production docs. Nx
-caching is disabled for docs builds so that changing the environment cannot reuse the previous
-deployment path; NgDoc's own content cache remains enabled.
+The output is `dist/apps/docs/browser`. GitHub Pages serves a shared `404.html` that loads the root,
+preview, or version build for a deep link and preserves the requested path, query, and fragment. PR
+checks build both the library and the production docs. Nx caching is disabled for docs builds so
+changing the environment cannot reuse the previous deployment path. NgDoc's content cache is
+enabled.
 
 The official migration retains the legacy targets with a separate generated-content folder:
 

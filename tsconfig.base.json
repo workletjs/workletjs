@@ -17,6 +17,8 @@
     "paths": {
       "@ng-doc/generated": ["ng-doc/docs/index.ts"],
       "@ng-doc/generated/*": ["ng-doc/docs/*"],
+      "@workletjs/docs-examples/catalog": [".cache/docs-examples/catalog.ts"],
+      "@workletjs/docs-examples/loaders": [".cache/docs-examples/loaders.vite.ts"],
       "@workletjs/ngx-openlayers/*": ["packages/ngx-openlayers/*"]
     },
     "strict": false,
