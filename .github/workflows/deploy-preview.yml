@@ -32,15 +32,19 @@ jobs:
       - name: Build documentation site
         run: pnpm run build:docs-preview
 
-      - name: Add SPA fallback # Copy index.html to 404.html for GitHub Pages SPA support
-        run: cp ./dist/apps/docs/browser/index.html ./dist/apps/docs/browser/404.html
+      - name: Stage the preview and site-wide fallback
+        run: |
+          preview_pages=./.cache/preview-pages
+          mkdir -p "$preview_pages/preview"
+          cp -R ./dist/apps/docs/browser/. "$preview_pages/preview/"
+          mv "$preview_pages/preview/404.html" "$preview_pages/404.html"
 
       - name: Deploy to GitHub Pages
         uses: peaceiris/actions-gh-pages@v4
         with:
           deploy_key: ${{ secrets.ACTIONS_DEPLOY_KEY }} # Use the default GITHUB_TOKEN
           external_repository: workletjs/workletjs.github.io
-          publish_dir: ./dist/apps/docs/browser
+          publish_dir: ./.cache/preview-pages
           publish_branch: main
-          destination_dir: preview
+          keep_files: true
           commit_message: 'chore(release): Deploy preview website'
