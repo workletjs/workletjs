@@ -1,0 +1,74 @@
+<div
+  class="text-ng-doc-text font-ng-doc-font-family mx-auto w-full max-w-6xl px-(--ng-doc-space-4) pt-(--ng-doc-space-6) pb-(--ng-doc-space-12) sm:px-(--ng-doc-app-horizontal-padding)"
+>
+  <h1
+    class="text-ng-doc-heading-color mb-(--ng-doc-space-4) text-3xl font-semibold tracking-tight sm:text-4xl"
+  >
+    Examples
+  </h1>
+
+  <form class="max-w-md" role="search" aria-label="Examples" (submit)="$event.preventDefault()">
+    <label
+      for="example-search"
+      class="text-ng-doc-heading-color mb-(--ng-doc-space-1) block text-sm font-semibold"
+    >
+      Search examples
+    </label>
+    <div class="flex gap-(--ng-doc-space-2)">
+      <input
+        #searchInput
+        id="example-search"
+        type="search"
+        placeholder="Example or component name"
+        class="border-ng-doc-border-color focus-visible:outline-ng-doc-primary min-h-10 min-w-0 flex-1 rounded-(--ng-doc-radius-md) border bg-(--ng-doc-background) px-(--ng-doc-space-3) placeholder:text-(--ng-doc-text-muted) focus-visible:outline-2 focus-visible:outline-offset-2 [&::-webkit-search-cancel-button]:hidden"
+        [value]="searchText()"
+        (input)="updateSearch(searchInput.value)"
+      />
+      @if (searchText()) {
+        <button
+          type="button"
+          class="border-ng-doc-border-color focus-visible:outline-ng-doc-primary cursor-pointer rounded-(--ng-doc-radius-md) border px-(--ng-doc-space-3) text-sm hover:bg-(--ng-doc-hover-background) focus-visible:outline-2 focus-visible:outline-offset-2"
+          (click)="updateSearch(''); searchInput.focus()"
+        >
+          Clear
+        </button>
+      }
+    </div>
+  </form>
+
+  @let shownExamples = matchingExamples();
+  <p
+    role="status"
+    class="mt-(--ng-doc-space-3) mb-(--ng-doc-space-2) text-sm text-(--ng-doc-text-muted)"
+  >
+    @if (shownExamples.length) {
+      {{ shownExamples.length }} {{ shownExamples.length === 1 ? 'example' : 'examples' }}
+    } @else {
+      No examples found.
+    }
+  </p>
+
+  @if (shownExamples.length) {
+    <ul class="grid list-none gap-(--ng-doc-space-3) sm:grid-cols-2 lg:grid-cols-3" role="list">
+      @for (example of shownExamples; track example.id) {
+        <li class="min-w-0">
+          <a
+            class="group border-ng-doc-border-color hover:border-ng-doc-primary focus-visible:outline-ng-doc-primary block h-full rounded-(--ng-doc-radius-md) border bg-(--ng-doc-background) p-(--ng-doc-space-4) wrap-anywhere no-underline hover:bg-(--ng-doc-hover-background) focus-visible:outline-2 focus-visible:outline-offset-2"
+            [routerLink]="['/examples', example.id]"
+            [state]="{ examplesQuery: searchText() }"
+          >
+            <article>
+              <h2
+                class="text-ng-doc-heading-color text-base font-semibold group-hover:underline group-hover:underline-offset-2"
+              >
+                {{ example.title }}
+              </h2>
+              <p class="text-xs text-(--ng-doc-text-muted)">{{ example.componentTitle }}</p>
+              <p class="text-ng-doc-text mt-(--ng-doc-space-2) text-sm/6">{{ example.summary }}</p>
+            </article>
+          </a>
+        </li>
+      }
+    </ul>
+  }
+</div>
