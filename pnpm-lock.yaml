@@ -387,12 +387,18 @@ importers:
       colormap:
         specifier: catalog:docs
         version: 2.3.2
+      entities:
+        specifier: 6.0.1
+        version: 6.0.1
       eslint:
         specifier: catalog:quality
         version: 9.37.0(jiti@2.4.2)
       eslint-config-prettier:
         specifier: catalog:quality
         version: 10.1.8(eslint@9.37.0(jiti@2.4.2))
+      gray-matter:
+        specifier: 4.0.3
+        version: 4.0.3
       husky:
         specifier: catalog:tooling
         version: 9.1.7
@@ -405,9 +411,15 @@ importers:
       lint-staged:
         specifier: catalog:quality
         version: 16.2.7
+      marked:
+        specifier: 12.0.1
+        version: 12.0.1
       ng-packagr:
         specifier: catalog:tooling
         version: 22.2.4(@angular/compiler-cli@22.2.2(@angular/compiler@22.2.2)(typescript@6.0.3))(oxc-resolver@11.19.1(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1))(tailwindcss@4.1.16)(tslib@2.8.1)(typescript@6.0.3)
+      nunjucks:
+        specifier: 3.2.4
+        version: 3.2.4(chokidar@5.0.0)
       nx:
         specifier: catalog:nx
         version: 23.3.0(@swc-node/register@1.11.1(@emnapi/core@1.11.1)(@emnapi/runtime@1.11.1)(@swc/core@1.15.8(@swc/helpers@0.5.21))(@swc/types@0.1.25)(typescript@6.0.3))(@swc/core@1.15.8(@swc/helpers@0.5.21))
