@@ -3,6 +3,7 @@ import matter from 'gray-matter';
 import { Parser, TextRenderer, marked } from 'marked';
 import { globSync, mkdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join, relative, resolve, sep } from 'node:path';
+import { compileFunction } from 'node:vm';
 import nunjucks from 'nunjucks';
 import ts from 'typescript';
 
@@ -95,7 +96,7 @@ function componentRoute(program, { file, source, declaration }, visited = new Se
   return segments;
 }
 
-const { nodes, parser } = nunjucks;
+const { compiler, Environment, nodes, parser, Template } = nunjucks;
 const ngDocIndex = {
   tags: ['index'],
   parse(template) {
@@ -186,6 +187,29 @@ function isDemoCall({ name }) {
   );
 }
 
+class CatalogCompiler extends compiler.Compiler {
+  calls = [];
+
+  compileFunCall(call, frame) {
+    if (!isDemoCall(call)) {
+      super.compileFunCall(call, frame);
+      return;
+    }
+
+    // Let Nunjucks decide where each call renders while retaining its source location.
+    const index = this.calls.push({ line: call.lineno, args: call.args.children }) - 1;
+    this.compileLiteral(new nodes.Literal(call.lineno, call.colno, `\uE000${index}\uE001`), frame);
+  }
+}
+
+const templateEnvironment = new Environment([], { autoescape: false });
+const omitMarkup = () => '';
+const templateContext = {
+  NgDocActions: { demoPane: omitMarkup, playground: omitMarkup },
+  NgDocApi: { api: omitMarkup, details: omitMarkup },
+  JSDoc: { description: omitMarkup, tag: omitMarkup, tags: omitMarkup, hasTag: omitMarkup },
+};
+
 const inlineParser = new Parser();
 const plainTextRenderer = new TextRenderer();
 plainTextRenderer.html = () => '';
@@ -199,26 +223,17 @@ function plainText(token) {
 }
 
 function publishedSections(content, file) {
-  let template;
+  const catalogCompiler = new CatalogCompiler(file);
+  let markdown;
   try {
-    template = parser.parse(content, [ngDocIndex]);
+    catalogCompiler.compile(parser.parse(content, [ngDocIndex]));
+    const obj = compileFunction(catalogCompiler.getCode(), [], { filename: file })();
+    markdown = new Template({ type: 'code', obj }, templateEnvironment, file).render(
+      templateContext,
+    );
   } catch (error) {
     throw new Error(`${file}: ${error.message}`, { cause: error });
   }
-
-  // Mark only template output that Markdown will render as prose or HTML.
-  const outputs = [];
-  const markdown = template
-    .findAll(nodes.Output)
-    .map((output) => {
-      const [expression] = output.children;
-      if (expression instanceof nodes.TemplateData) return expression.value;
-      const demos = output.findAll(nodes.FunCall).filter(isDemoCall);
-      if (!demos.length) return '';
-      const index = outputs.push({ line: output.lineno, demos }) - 1;
-      return `\uE000${index}\uE001`;
-    })
-    .join('');
 
   const sections = [{ heading: undefined, blocks: [], calls: [] }];
   for (const block of marked.lexer(markdown)) {
@@ -232,10 +247,7 @@ function publishedSections(content, file) {
       if (token.type !== 'text' && token.type !== 'html') return;
       const rendered = token.raw.replace(/<!--[\s\S]*?(?:-->|$)/g, '');
       for (const [, index] of rendered.matchAll(demoMarker)) {
-        const { line, demos } = outputs[Number(index)];
-        for (const demo of demos) {
-          section.calls.push({ line, args: demo.args.children });
-        }
+        section.calls.push(catalogCompiler.calls[Number(index)]);
       }
     });
   }
@@ -353,15 +365,22 @@ function discoverExamples() {
     cwd: componentsDirectory,
     exclude: ['**/node_modules', '**/dist'],
   }).sort();
+  const configPath = resolve('apps/docs/tsconfig.app.json');
+  const { options } = ts.getParsedCommandLineOfConfigFile(
+    configPath,
+    { noLib: true, types: [] },
+    {
+      ...ts.sys,
+      onUnRecoverableConfigFileDiagnostic(diagnostic) {
+        throw new Error(
+          `${configPath}: ${ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n')}`,
+        );
+      },
+    },
+  );
   const program = ts.createProgram(
     pagePaths.map((path) => resolve(componentsDirectory, path)),
-    {
-      module: ts.ModuleKind.ESNext,
-      moduleResolution: ts.ModuleResolutionKind.Bundler,
-      target: ts.ScriptTarget.Latest,
-      noLib: true,
-      types: [],
-    },
+    options,
   );
   const checker = program.getTypeChecker();
   const catalog = [];

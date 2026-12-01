@@ -49,7 +49,10 @@
   </p>
 
   @if (shownExamples.length) {
-    <ul class="grid list-none gap-(--ng-doc-space-3) sm:grid-cols-2 lg:grid-cols-3" role="list">
+    <ul
+      class="m-0! grid list-none! gap-(--ng-doc-space-3) p-0! sm:grid-cols-2 lg:grid-cols-3"
+      role="list"
+    >
       @for (example of shownExamples; track example.id) {
         <li class="min-w-0">
           <a
