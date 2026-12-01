@@ -200,6 +200,28 @@ Load city tiles. {{ published() }}
   );
 });
 
+test('page metadata is available to Nunjucks publication conditions', async (t) => {
+  const project = fixture(t);
+  addPage(project, {
+    markdown: `{% if NgDocPage.title == 'Tile layer' and NgDocPage.route == 'map-tiles' and NgDocPage.mdFile == './docs/usage.md' %}
+### Local tiles
+
+Load city tiles with {{ NgDocPage.title }}.
+
+{{ NgDocActions.demo('WolTileExampleComponent') }}
+{% endif %}
+`,
+  });
+
+  const result = project.generate();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(
+    (await project.catalog()).map(({ id, summary }) => ({ id, summary })),
+    [{ id: 'wol-local-tiles-example', summary: 'Load city tiles with Tile layer.' }],
+  );
+});
+
 test('a registered demo can be imported through the docs workspace path alias', async (t) => {
   const project = fixture(t);
   addPage(project, { demoImport: '@workletjs/ngx-openlayers/layer/tile/examples' });
