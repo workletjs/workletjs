@@ -56,18 +56,22 @@
       @for (example of shownExamples; track example.id) {
         <li class="min-w-0">
           <a
-            class="group border-ng-doc-border-color hover:border-ng-doc-primary focus-visible:outline-ng-doc-primary block h-full rounded-(--ng-doc-radius-md) border bg-(--ng-doc-background) p-(--ng-doc-space-4) wrap-anywhere no-underline hover:bg-(--ng-doc-hover-background) focus-visible:outline-2 focus-visible:outline-offset-2"
+            class="group border-ng-doc-border-color hover:border-ng-doc-primary focus-visible:outline-ng-doc-primary block h-44 rounded-(--ng-doc-radius-md) border bg-(--ng-doc-background) p-(--ng-doc-space-4) wrap-anywhere no-underline hover:bg-(--ng-doc-hover-background) focus-visible:outline-2 focus-visible:outline-offset-2"
             [routerLink]="['/examples', example.id]"
             [state]="{ examplesQuery: searchText() }"
           >
             <article>
               <h2
-                class="text-ng-doc-heading-color text-base font-semibold group-hover:underline group-hover:underline-offset-2"
+                class="text-ng-doc-heading-color line-clamp-2 text-base/5 font-semibold [line-clamp:2] group-hover:underline group-hover:underline-offset-2"
               >
                 {{ example.title }}
               </h2>
               <p class="text-xs text-(--ng-doc-text-muted)">{{ example.componentTitle }}</p>
-              <p class="text-ng-doc-text mt-(--ng-doc-space-2) text-sm/6">{{ example.summary }}</p>
+              <p
+                class="text-ng-doc-text mt-(--ng-doc-space-2) line-clamp-3 text-sm/6 [line-clamp:3]"
+              >
+                {{ example.summary }}
+              </p>
             </article>
           </a>
         </li>
