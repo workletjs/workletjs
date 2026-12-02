@@ -46,7 +46,7 @@
       <div class="min-w-0 space-y-(--ng-doc-space-3)">
         @for (source of activeExample.details.sources; track source) {
           <ng-doc-code
-            class="block min-w-0 [--ng-doc-code-margin:0] [&_pre]:overflow-x-auto"
+            class="block min-w-0 overflow-visible! [--ng-doc-code-margin:0] [--ng-doc-code-max-height:none] [&_:is(.ng-doc-code-body,.ng-doc-code-wrapper,pre,code)]:h-auto! [&_pre]:bg-transparent!"
             [name]="source.title"
             [icon]="source.icon"
             [html]="source.code"
