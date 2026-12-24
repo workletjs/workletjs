@@ -3,17 +3,21 @@ Install the library in an existing Angular application, then continue to
 
 ## Prerequisites
 
-Check [Compatibility](reference/compatibility) before choosing a version. Version `22.2.0` requires
-Angular Core and CDK `~22.2.0` and OpenLayers `~10.11.0`. Earlier `22.0.x` releases require Angular
-Core and CDK `~22.0.0` and OpenLayers `~10.9.0`. Requirements come from the installed package's peer
-dependencies, including local builds.
+Check [Compatibility](reference/compatibility) before choosing a version. The current source
+requires Angular Core and CDK `~22.3.0` and OpenLayers `~10.11.0`; its package version remains
+`22.2.0`, and this upgrade has not been released. The published `22.2.0` release requires Angular
+Core and CDK `~22.2.0`; earlier `22.0.x` releases require Angular Core and CDK `~22.0.0` and
+OpenLayers `~10.9.0`. Requirements come from the installed package's peer dependencies, including
+local builds.
 
 ## Angular CLI setup
 
-The collection introduced in `22.2.0` supports **Angular CLI 22.2.x standard workspaces**. Earlier
-`22.0.x` packages do not contain it. Nx host workspaces, earlier packages without the collection,
-and applications you want to configure yourself can use
-[manual installation](get-started/installation#manual-installation).
+The current source collection requires **Angular CLI 22.3.x standard workspaces** and has not been
+released. The published `22.2.0` collection supports Angular CLI 22.2.x; earlier `22.0.x` packages
+do not contain it. Nx host workspaces, earlier packages without the collection, and applications you
+want to configure yourself can use
+[manual installation](get-started/installation#manual-installation). The commands below target the
+published `22.2.0` release.
 
 Run from an existing workspace:
 
@@ -42,9 +46,10 @@ application template** that creates a new runnable application.
 
 ## Manual installation
 
-For version `22.2.0`, use an Angular 22.2.x application and install the library with OpenLayers
-`~10.11.0` and CDK `~22.2.0`. For another library version, choose Angular, CDK and OpenLayers
-versions from that release's peer dependencies, which you can check with
+The current source build requires an Angular 22.3.x application with OpenLayers `~10.11.0` and CDK
+`~22.3.0`. The commands below install the published `22.2.0` release, which requires Angular 22.2.x
+and CDK `~22.2.0`. For another library version, choose Angular, CDK and OpenLayers versions from
+that release's peer dependencies, which you can check with
 `npm view @workletjs/ngx-openlayers@<version> peerDependencies`.
 
 ```bash group="Installation" name="npm"

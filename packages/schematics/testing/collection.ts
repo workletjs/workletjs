@@ -20,8 +20,8 @@ export function createTestCollection() {
       version: '22.0.1',
       type: 'module',
       peerDependencies: {
-        '@angular/core': '~22.2.0',
-        '@angular/cdk': '~22.2.0',
+        '@angular/core': '~22.3.0',
+        '@angular/cdk': '~22.3.0',
         ol: '~10.11.0',
       },
     }),

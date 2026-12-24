@@ -108,25 +108,31 @@ boundary.
 
 ## 🛠 Prerequisites
 
-Version `22.2.0` requires the following peer dependencies:
+The current source requires the following peer dependencies:
 
-- [`@angular/core`](https://angular.dev/): ~22.2.0
-- [`@angular/cdk`](https://material.angular.dev/cdk): ~22.2.0
+- [`@angular/core`](https://angular.dev/): ~22.3.0
+- [`@angular/cdk`](https://material.angular.dev/cdk): ~22.3.0
 - [`ol`](https://openlayers.org/): ~10.11.0
 
-Make sure these dependencies are installed in your project.
+Make sure these dependencies are installed in your project. The source package version remains
+`22.2.0`; the Angular 22.3 upgrade has not been released.
 
 Text along paths requires `Intl.Segmenter`. Host applications supporting browsers without it must
 provide a [polyfill](https://formatjs.github.io/docs/polyfills/intl-segmenter/).
 
-Earlier `22.0.x` releases retain their original peer dependencies: Angular Core and CDK `~22.0.0`
+The published `22.2.0` release retains its original peer dependencies: Angular Core and CDK
+`~22.2.0` and OpenLayers `~10.11.0`. Earlier `22.0.x` releases retain Angular Core and CDK `~22.0.0`
 and OpenLayers `~10.9.0`. Check the peer dependencies of the version you install.
 
 ## Angular CLI setup
 
-The Angular CLI collection introduced in `22.2.0` supports **Angular CLI 22.2.x standard
-workspaces**. Earlier `22.0.x` packages do not contain this collection. Nx host workspaces are
-outside this collection's support.
+The Angular CLI collection in the current source requires **Angular CLI 22.3.x standard workspaces**
+and has not been released. The published `22.2.0` collection supports Angular CLI 22.2.x; earlier
+`22.0.x` packages do not contain this collection. Nx host workspaces are outside this collection's
+support.
+
+The commands below target the published `22.2.0` release. Use a local package build with Angular CLI
+22.3.x to try the current source.
 
 Run from an existing Angular workspace:
 
@@ -214,8 +220,9 @@ The collection follows the
 
 ## 📦 Manual Installation
 
-For version `22.2.0`, use an Angular 22.2.x application and install the library with compatible peer
-dependencies:
+The current source build requires an Angular 22.3.x application. The commands below install the
+published `22.2.0` release, which requires Angular 22.2.x with OpenLayers `~10.11.0` and CDK
+`~22.2.0`:
 
 ```bash
 npm install @workletjs/ngx-openlayers@22.2.0 'ol@~10.11.0' '@angular/cdk@~22.2.0' --save

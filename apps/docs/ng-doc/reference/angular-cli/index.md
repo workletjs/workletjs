@@ -1,6 +1,9 @@
-The Angular CLI collection introduced in `22.2.0` supports **Angular CLI 22.2.x standard
-workspaces**. Earlier `22.0.x` packages do not contain this collection. Nx host workspaces are
-outside this collection's support.
+The current source collection requires **Angular CLI 22.3.x standard workspaces** and has not been
+released. The published `22.2.0` collection supports Angular CLI 22.2.x; earlier `22.0.x` packages
+do not contain this collection. Nx host workspaces are outside this collection's support.
+
+The commands below target the published `22.2.0` release. Use a local package build with Angular CLI
+22.3.x to try the current source.
 
 Run from an existing Angular workspace:
 
