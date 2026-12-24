@@ -4,10 +4,11 @@
 
 This repository is a pnpm-managed Nx monorepo. The Angular component library lives in
 `packages/ngx-openlayers/`; its feature folders (`map/`, `layer/`, `source/`, `control/`, and
-others) are secondary package entry points with their own `public-api.ts` and `ng-package.json`. The
-NgDoc application is under `apps/docs/`, with application code in `apps/docs/src/`, guides in
-`apps/docs/ng-doc/`, and static assets in `apps/docs/public/`. Unit tests sit beside source files as
-`*.spec.ts`. Build output and coverage reports are written to `dist/` and `coverage/`.
+others) are secondary package entry points with their own `public-api.ts`, registered in the library
+`package.json` `exports` map. The NgDoc application is under `apps/docs/`, with application code in
+`apps/docs/src/`, guides in `apps/docs/ng-doc/`, and static assets in `apps/docs/public/`. Unit
+tests sit beside source files as `*.spec.ts`. Build output and coverage reports are written to
+`dist/` and `coverage/`.
 
 ## Build, Test, and Development Commands
 

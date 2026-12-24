@@ -12,6 +12,7 @@
     }
   },
   "tags": [],
+  "implicitDependencies": ["schematics"],
   "targets": {
     "build": {
       "executor": "nx:run-commands",
@@ -45,20 +46,29 @@
       }
     },
     "package": {
-      "executor": "@nx/angular:package",
-      "outputs": ["{workspaceRoot}/dist/{projectRoot}"],
+      "executor": "@nx/angular:library",
+      "outputs": ["{options.outputPath}"],
       "defaultConfiguration": "production",
       "options": {
-        "project": "packages/ngx-openlayers/ng-package.json",
-        "tsConfig": "packages/ngx-openlayers/tsconfig.lib.json"
+        "tsConfig": "packages/ngx-openlayers/tsconfig.lib.json",
+        "outputPath": "dist/packages/ngx-openlayers",
+        "allowedNonPeerDependencies": [
+          "@angular-devkit/core",
+          "@angular-devkit/schematics",
+          "@angular/compiler",
+          "@schematics/angular",
+          "semver",
+          "typescript"
+        ],
+        "compilationMode": "full"
       },
       "configurations": {
         "production": {
-          "tsConfig": "packages/ngx-openlayers/tsconfig.lib.prod.json"
+          "tsConfig": "packages/ngx-openlayers/tsconfig.lib.prod.json",
+          "compilationMode": "partial"
         },
         "development": {}
       }
     }
-  },
-  "implicitDependencies": ["schematics"]
+  }
 }
