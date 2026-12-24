@@ -1,3 +1,38 @@
+## 22.3.0 (2026-12-24)
+
+### 🚀 Features
+
+- **docs:** expose examples in primary navigation ([affd3ca](https://github.com/workletjs/workletjs/commit/affd3ca))
+- **docs:** generate the component example catalog ([b553183](https://github.com/workletjs/workletjs/commit/b553183))
+- **docs:** add searchable component example pages ([bc461ae](https://github.com/workletjs/workletjs/commit/bc461ae))
+
+### 🩹 Fixes
+
+- **docs:** preserve Azure basemap fallback and projection ([9896511](https://github.com/workletjs/workletjs/commit/9896511))
+- **docs:** let users retry Azure Maps attribution ([f9f0174](https://github.com/workletjs/workletjs/commit/f9f0174))
+- **docs:** guard Azure Maps attribution by viewport ([7bf826e](https://github.com/workletjs/workletjs/commit/7bf826e))
+- **docs:** isolate Azure Maps key sessions ([99fb00c](https://github.com/workletjs/workletjs/commit/99fb00c))
+- **docs:** preserve Pages deep links across deployments ([99649e8](https://github.com/workletjs/workletjs/commit/99649e8))
+- **docs:** honor rendered examples and compiler paths ([9a4f2f4](https://github.com/workletjs/workletjs/commit/9a4f2f4))
+- **docs:** expose page metadata to example templates ([78a0211](https://github.com/workletjs/workletjs/commit/78a0211))
+- **docs:** use uniform example card heights ([b6fda1f](https://github.com/workletjs/workletjs/commit/b6fda1f))
+- **docs:** truncate example card titles to one line ([8a609ef](https://github.com/workletjs/workletjs/commit/8a609ef))
+- **docs:** match examples to NgDoc content width ([1a48fc4](https://github.com/workletjs/workletjs/commit/1a48fc4))
+- **docs:** expand example source code to full height ([3e5f403](https://github.com/workletjs/workletjs/commit/3e5f403))
+
+### 📦 Build
+
+- **docs:** upgrade ng-doc to 22.2.1 ([a3f54a1](https://github.com/workletjs/workletjs/commit/a3f54a1))
+- **ngx-openlayers:** use Angular library builder ([13a0311](https://github.com/workletjs/workletjs/commit/13a0311))
+
+### ⬆️ Core Dependency Updates
+
+- **deps:** upgrade Angular and Nx toolchain ([16f225a](https://github.com/workletjs/workletjs/commit/16f225a))
+
+### ❤️ Thank You
+
+- Chao @Jonnytoshen
+
 ## 22.2.0 (2026-10-23)
 
 ### 🚀 Features
