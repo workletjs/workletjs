@@ -18,7 +18,7 @@ const angularCollection = join(
 async function workspace(newProjectRoot = 'projects') {
   return new SchematicTestRunner('angular', angularCollection).runSchematic('workspace', {
     name: 'consumer',
-    version: '22.2.2',
+    version: '22.3.4',
     newProjectRoot,
   });
 }
@@ -89,7 +89,7 @@ describe('application through the published collection', () => {
     expect(component).toContain("from '@workletjs/ngx-openlayers/map'");
     expect(component).toContain('export class MapExample');
     expect(component).not.toContain('standalone: true');
-    expect(manifest(result).dependencies['@angular/cdk']).toBe('~22.2.0');
+    expect(manifest(result).dependencies['@angular/cdk']).toBe('~22.3.0');
     expect(manifest(result).dependencies.ol).toBe('~10.11.0');
     expect(manifest(result).devDependencies.vitest).toBeDefined();
     expect(manifest(result).devDependencies.jsdom).toBeDefined();
@@ -182,11 +182,11 @@ describe('application through the published collection', () => {
   it('still schedules one outer install when compatible peers already exist', async () => {
     const tree = await workspace();
     const pkg = manifest(tree);
-    pkg.dependencies['@angular/cdk'] = '^22.2.0';
+    pkg.dependencies['@angular/cdk'] = '^22.3.0';
     pkg.dependencies.ol = '^10.11.0';
     tree.overwrite('/package.json', JSON.stringify(pkg));
     const result = await run({}, tree);
-    expect(manifest(result).dependencies['@angular/cdk']).toBe('^22.2.0');
+    expect(manifest(result).dependencies['@angular/cdk']).toBe('^22.3.0');
     expect(manifest(result).dependencies.ol).toBe('^10.11.0');
     expect(runner.tasks.map((task) => task.name)).toEqual(['node-package']);
   });
@@ -245,7 +245,7 @@ describe('application through the published collection', () => {
     pkg.dependencies['@angular/core'] = '~21.0.0';
     tree.overwrite('/package.json', JSON.stringify(pkg));
     const before = snapshot(tree);
-    await expect(run({}, tree)).rejects.toThrow(/@angular\/core.*~21.0.0.*~22.2.0/);
+    await expect(run({}, tree)).rejects.toThrow(/@angular\/core.*~21.0.0.*~22.3.0/);
     expect(snapshot(tree)).toEqual(before);
     expect(runner.tasks).toEqual([]);
   });

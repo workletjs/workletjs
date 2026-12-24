@@ -29,7 +29,7 @@ function host() {
       },
     }),
   );
-  tree.create('/package.json', JSON.stringify({ dependencies: { '@angular/core': '~22.2.0' } }));
+  tree.create('/package.json', JSON.stringify({ dependencies: { '@angular/core': '~22.3.0' } }));
   tree.create(
     `${root}/start.ts`,
     `import { bootstrapApplication } from '@angular/platform-browser';

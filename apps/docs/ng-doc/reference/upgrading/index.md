@@ -1,8 +1,11 @@
 Review [Compatibility](reference/compatibility) and the installed package's peer dependencies before
-upgrading. Version `22.2.0` requires Angular Core and CDK `~22.2.0` and OpenLayers `~10.11.0`.
-Applications upgrading from `22.0.x` must update these dependencies together. The Angular CLI
-collection supports standard Angular CLI 22.2.x workspaces and reports incompatible dependencies
-instead of upgrading Angular; see [Angular CLI](reference/angular-cli) for setup options.
+upgrading. The current source requires Angular Core and CDK `~22.3.0` and OpenLayers `~10.11.0`; its
+package version remains `22.2.0`, and this upgrade has not been released. The published `22.2.0`
+release requires Angular Core and CDK `~22.2.0`. Applications upgrading from `22.0.x` must update
+these dependencies together. The Angular CLI collection supports standard Angular CLI 22.3.x
+workspaces for the current source and 22.2.x for the published `22.2.0` release; it reports
+incompatible dependencies instead of upgrading Angular. See [Angular CLI](reference/angular-cli) for
+setup options.
 
 ## Upgrading to OpenLayers 10.11
 

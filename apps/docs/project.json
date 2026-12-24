@@ -17,6 +17,7 @@
       "dependsOn": ["generate-examples"],
       "cache": false,
       "outputs": ["{options.outputPath}"],
+      "defaultConfiguration": "production",
       "options": {
         "configFile": "apps/docs/vite.ng-doc.config.mjs",
         "outputPath": "dist/apps/docs"
@@ -28,8 +29,7 @@
         "development": {
           "mode": "development"
         }
-      },
-      "defaultConfiguration": "production"
+      }
     },
     "build-legacy": {
       "executor": "@ng-doc/builder:application",
@@ -119,6 +119,7 @@
       "executor": "@ng-doc/builder:vite-dev-server",
       "dependsOn": ["generate-examples"],
       "continuous": true,
+      "defaultConfiguration": "development",
       "options": {
         "configFile": "apps/docs/vite.ng-doc.config.mjs"
       },
@@ -129,25 +130,24 @@
         "development": {
           "mode": "development"
         }
-      },
-      "defaultConfiguration": "development"
+      }
     },
     "serve-legacy": {
       "continuous": true,
       "executor": "@ng-doc/builder:dev-server",
       "dependsOn": ["generate-examples"],
       "defaultConfiguration": "development",
+      "options": {
+        "ngDoc": {
+          "config": "apps/docs/ng-doc.config.legacy.ts"
+        }
+      },
       "configurations": {
         "production": {
           "buildTarget": "docs:build-legacy:production"
         },
         "development": {
           "buildTarget": "docs:build-legacy:development"
-        }
-      },
-      "options": {
-        "ngDoc": {
-          "config": "apps/docs/ng-doc.config.legacy.ts"
         }
       }
     },
@@ -161,11 +161,14 @@
     "serve-static": {
       "continuous": true,
       "executor": "@nx/web:file-server",
-      "dependsOn": ["generate-examples"],
+      "dependsOn": ["generate-examples", "build"],
       "options": {
         "buildTarget": "docs:build",
         "staticFilePath": "dist/apps/docs/browser",
         "spa": true
+      },
+      "readyWhen": {
+        "signal": true
       }
     }
   }

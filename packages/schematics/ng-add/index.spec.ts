@@ -7,7 +7,7 @@ import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 
 import { createTestCollection } from '../testing/collection';
 
-const angularVersion = '~22.2.0';
+const angularVersion = '~22.3.0';
 
 function application(styles: unknown[] = ['src/styles.css']) {
   return {
@@ -119,8 +119,8 @@ describe('ng-add published command', () => {
 
   it('preserves compatible declarations and their dependency sections', async () => {
     const manifest = {
-      dependencies: { '@angular/core': '^22.2.0', ol: '^10.11.0' },
-      devDependencies: { '@angular/cdk': '22.2.2' },
+      dependencies: { '@angular/core': '^22.3.0', ol: '^10.11.0' },
+      devDependencies: { '@angular/cdk': '22.3.5' },
     };
     const result = await run({}, workspace(undefined, manifest));
     expect(readJson(result, '/package.json')).toEqual({ name: 'consumer', ...manifest });
@@ -128,8 +128,8 @@ describe('ng-add published command', () => {
   });
 
   it.each([
-    ['@angular/core', '~21.0.0', '~22.2.0'],
-    ['@angular/cdk', '^21.0.0', '~22.2.0'],
+    ['@angular/core', '~21.0.0', '~22.3.0'],
+    ['@angular/cdk', '^21.0.0', '~22.3.0'],
     ['ol', '~9.0.0', '~10.11.0'],
   ])('rejects incompatible %s before changing the Tree', async (name, declared, required) => {
     const tree = workspace(undefined, {
@@ -184,7 +184,7 @@ describe('ng-add published command', () => {
           devDependencies: { '@angular/cdk': '~21.0.0' },
         }),
       ),
-    ).rejects.toThrow(/@angular\/cdk.*~21.0.0.*~22.2.0/);
+    ).rejects.toThrow(/@angular\/cdk.*~21.0.0.*~22.3.0/);
   });
 
   it('preserves compatible optional dependency declarations', async () => {
@@ -203,7 +203,7 @@ describe('ng-add published command', () => {
   it('checks installed versions as well as intersecting declared ranges', async () => {
     const tree = workspace(undefined, { dependencies: { '@angular/core': '^22.0.0' } });
     tree.create('/node_modules/@angular/core/package.json', JSON.stringify({ version: '22.0.7' }));
-    await expect(run({}, tree)).rejects.toThrow(/@angular\/core.*\^22.0.0.*22.0.7.*~22.2.0/);
+    await expect(run({}, tree)).rejects.toThrow(/@angular\/core.*\^22.0.0.*22.0.7.*~22.3.0/);
   });
 
   it.each(['file:../angular-core', 'workspace:*', 'latest', 'github:angular/angular'])(
@@ -212,7 +212,7 @@ describe('ng-add published command', () => {
       const tree = workspace(undefined, { devDependencies: { '@angular/core': declaration } });
       tree.create(
         '/node_modules/@angular/core/package.json',
-        JSON.stringify({ version: '22.2.2' }),
+        JSON.stringify({ version: '22.3.4' }),
       );
       const result = await run({}, tree);
       expect(readJson(result, '/package.json').devDependencies['@angular/core']).toBe(declaration);
@@ -222,7 +222,7 @@ describe('ng-add published command', () => {
   it('explains how to verify a non-semver declaration without an installed version', async () => {
     await expect(
       run({}, workspace(undefined, { dependencies: { '@angular/core': 'workspace:*' } })),
-    ).rejects.toThrow(/@angular\/core.*workspace:\*.*install.*~22.2.0/i);
+    ).rejects.toThrow(/@angular\/core.*workspace:\*.*install.*~22.3.0/i);
   });
 
   it('rejects an incompatible installed peer even when its declaration is missing', async () => {
