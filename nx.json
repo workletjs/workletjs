@@ -52,6 +52,10 @@
     },
     "conventionalCommits": {
       "types": {
+        "build": {
+          "semverBump": "none",
+          "changelog": true
+        },
         "docs": {
           "semverBump": "none",
           "changelog": true

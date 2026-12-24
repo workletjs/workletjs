@@ -10,6 +10,7 @@ const conventionalCommitsConfig = {
     feat: { changelog: { title: '🚀 Features' } },
     fix: { changelog: { title: '🩹 Fixes' } },
     perf: { changelog: { title: '🔥 Performance' } },
+    build: { changelog: { title: '📦 Build' } },
     'core-deps': { changelog: { title: '⬆️ Core Dependency Updates' } },
   },
 };
@@ -66,6 +67,13 @@ test('renders OpenLayers updates that use bump wording', async () => {
   assert.match(output, /bump ol to 10\.10\.0/);
 });
 
+test('renders Angular toolchain upgrades without a version number', async () => {
+  const output = await render([createChange('chore', 'deps', 'upgrade Angular and Nx toolchain')]);
+
+  assert.match(output, /### ⬆️ Core Dependency Updates/);
+  assert.match(output, /upgrade Angular and Nx toolchain/);
+});
+
 test('omits Angular tooling dependency updates', async () => {
   const output = await render([createChange('chore', 'deps', 'upgrade angular-eslint to 23')]);
 
@@ -100,8 +108,21 @@ test('preserves standard visible changelog sections', async () => {
   assert.match(output, /### 🔥 Performance/);
 });
 
+test('renders configured build changes', async () => {
+  const output = await render([
+    createChange('build', 'ngx-openlayers', 'use Angular library builder'),
+  ]);
+
+  assert.match(output, /### 📦 Build/);
+  assert.match(output, /use Angular library builder/);
+});
+
 test('configures changelog types at the Nx release root', () => {
   assert.equal(nxConfig.release.version.conventionalCommits, true);
+  assert.deepEqual(nxConfig.release.conventionalCommits.types.build, {
+    semverBump: 'none',
+    changelog: true,
+  });
   assert.equal(nxConfig.release.conventionalCommits.types.docs.semverBump, 'none');
   assert.equal(nxConfig.release.conventionalCommits.types.chore.semverBump, 'none');
   assert.deepEqual(nxConfig.release.conventionalCommits.types['core-deps'], {
