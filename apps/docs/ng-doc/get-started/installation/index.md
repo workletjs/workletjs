@@ -4,17 +4,16 @@ Install the library in an existing Angular application, then continue to
 ## Prerequisites
 
 Check [Compatibility](reference/compatibility) before choosing a version. Version `22.3.0` requires
-Angular Core and CDK `~22.3.0` and OpenLayers `~10.11.0`. The published `22.2.0` release requires
-Angular Core and CDK `~22.2.0`; earlier `22.0.x` releases require Angular Core and CDK `~22.0.0` and
-OpenLayers `~10.9.0`. Requirements come from the installed package's peer dependencies, including
-local builds.
+Angular Core and CDK `~22.3.0` and OpenLayers `~10.11.0`. Earlier `22.0.x` releases require Angular
+Core and CDK `~22.0.0` and OpenLayers `~10.9.0`. Requirements come from the installed package's peer
+dependencies, including local builds.
 
 ## Angular CLI setup
 
-The `22.3.0` collection requires **Angular CLI 22.3.x standard workspaces**. The published `22.2.0`
-collection supports Angular CLI 22.2.x; earlier `22.0.x` packages do not contain it. Nx host
-workspaces, earlier packages without the collection, and applications you want to configure yourself
-can use [manual installation](get-started/installation#manual-installation).
+The `22.3.0` collection requires **Angular CLI 22.3.x standard workspaces**. Earlier `22.0.x`
+packages do not contain it. Nx host workspaces, earlier packages without the collection, and
+applications you want to configure yourself can use
+[manual installation](get-started/installation#manual-installation).
 
 Run from an existing workspace:
 
