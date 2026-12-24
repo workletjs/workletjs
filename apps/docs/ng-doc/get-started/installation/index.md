@@ -3,26 +3,23 @@ Install the library in an existing Angular application, then continue to
 
 ## Prerequisites
 
-Check [Compatibility](reference/compatibility) before choosing a version. The current source
-requires Angular Core and CDK `~22.3.0` and OpenLayers `~10.11.0`; its package version remains
-`22.2.0`, and this upgrade has not been released. The published `22.2.0` release requires Angular
-Core and CDK `~22.2.0`; earlier `22.0.x` releases require Angular Core and CDK `~22.0.0` and
+Check [Compatibility](reference/compatibility) before choosing a version. Version `22.3.0` requires
+Angular Core and CDK `~22.3.0` and OpenLayers `~10.11.0`. The published `22.2.0` release requires
+Angular Core and CDK `~22.2.0`; earlier `22.0.x` releases require Angular Core and CDK `~22.0.0` and
 OpenLayers `~10.9.0`. Requirements come from the installed package's peer dependencies, including
 local builds.
 
 ## Angular CLI setup
 
-The current source collection requires **Angular CLI 22.3.x standard workspaces** and has not been
-released. The published `22.2.0` collection supports Angular CLI 22.2.x; earlier `22.0.x` packages
-do not contain it. Nx host workspaces, earlier packages without the collection, and applications you
-want to configure yourself can use
-[manual installation](get-started/installation#manual-installation). The commands below target the
-published `22.2.0` release.
+The `22.3.0` collection requires **Angular CLI 22.3.x standard workspaces**. The published `22.2.0`
+collection supports Angular CLI 22.2.x; earlier `22.0.x` packages do not contain it. Nx host
+workspaces, earlier packages without the collection, and applications you want to configure yourself
+can use [manual installation](get-started/installation#manual-installation).
 
 Run from an existing workspace:
 
 ```bash
-ng add @workletjs/ngx-openlayers@22.2.0 --project my-app
+ng add @workletjs/ngx-openlayers@22.3.0 --project my-app
 ```
 
 This saves the library as an application dependency, adds missing compatible CDK and OpenLayers
@@ -33,8 +30,8 @@ The interactive prompt offers a **map example**, defaulting to **No**. Non-inter
 default to no example. Choose explicitly to skip the prompt:
 
 ```bash
-ng add @workletjs/ngx-openlayers@22.2.0 --project my-app --no-example
-ng add @workletjs/ngx-openlayers@22.2.0 --project my-app --example
+ng add @workletjs/ngx-openlayers@22.3.0 --project my-app --no-example
+ng add @workletjs/ngx-openlayers@22.3.0 --project my-app --example
 ```
 
 The example adds an independent map page at `/map`, preserving your existing root template and home
@@ -46,22 +43,21 @@ application template** that creates a new runnable application.
 
 ## Manual installation
 
-The current source build requires an Angular 22.3.x application with OpenLayers `~10.11.0` and CDK
-`~22.3.0`. The commands below install the published `22.2.0` release, which requires Angular 22.2.x
-and CDK `~22.2.0`. For another library version, choose Angular, CDK and OpenLayers versions from
-that release's peer dependencies, which you can check with
+For version `22.3.0`, use an Angular 22.3.x application and install the library with OpenLayers
+`~10.11.0` and CDK `~22.3.0`. For another library version, choose Angular, CDK and OpenLayers
+versions from that release's peer dependencies, which you can check with
 `npm view @workletjs/ngx-openlayers@<version> peerDependencies`.
 
 ```bash group="Installation" name="npm"
-npm install @workletjs/ngx-openlayers@22.2.0 'ol@~10.11.0' '@angular/cdk@~22.2.0' --save
+npm install @workletjs/ngx-openlayers@22.3.0 'ol@~10.11.0' '@angular/cdk@~22.3.0' --save
 ```
 
 ```bash group="Installation" name="yarn"
-yarn add @workletjs/ngx-openlayers@22.2.0 'ol@~10.11.0' '@angular/cdk@~22.2.0'
+yarn add @workletjs/ngx-openlayers@22.3.0 'ol@~10.11.0' '@angular/cdk@~22.3.0'
 ```
 
 ```bash group="Installation" name="pnpm"
-pnpm add @workletjs/ngx-openlayers@22.2.0 'ol@~10.11.0' '@angular/cdk@~22.2.0'
+pnpm add @workletjs/ngx-openlayers@22.3.0 'ol@~10.11.0' '@angular/cdk@~22.3.0'
 ```
 
 ### Global styles

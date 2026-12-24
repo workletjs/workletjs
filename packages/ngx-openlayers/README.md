@@ -28,14 +28,13 @@ Read the documentation: [Installation](https://workletjs.github.io/get-started/i
 
 ## 🛠 Prerequisites
 
-The current source requires the following peer dependencies:
+Version `22.3.0` requires the following peer dependencies:
 
 - [`@angular/core`](https://angular.dev/): ~22.3.0
 - [`@angular/cdk`](https://material.angular.dev/cdk): ~22.3.0
 - [`ol`](https://openlayers.org/): ~10.11.0
 
-Make sure these dependencies are installed in your project. The source package version remains
-`22.2.0`; the Angular 22.3 upgrade has not been released.
+Make sure these dependencies are installed in your project.
 
 Text along paths requires `Intl.Segmenter`. Host applications supporting browsers without it must
 provide a [polyfill](https://formatjs.github.io/docs/polyfills/intl-segmenter/).
@@ -46,18 +45,14 @@ and OpenLayers `~10.9.0`. Check the peer dependencies of the version you install
 
 ## Angular CLI setup
 
-The Angular CLI collection in the current source requires **Angular CLI 22.3.x standard workspaces**
-and has not been released. The published `22.2.0` collection supports Angular CLI 22.2.x; earlier
-`22.0.x` packages do not contain this collection. Nx host workspaces are outside this collection's
-support.
-
-The commands below target the published `22.2.0` release. Use a local package build with Angular CLI
-22.3.x to try the current source.
+The Angular CLI collection in `22.3.0` requires **Angular CLI 22.3.x standard workspaces**. The
+published `22.2.0` collection supports Angular CLI 22.2.x; earlier `22.0.x` packages do not contain
+this collection. Nx host workspaces are outside this collection's support.
 
 Run from an existing Angular workspace:
 
 ```bash
-ng add @workletjs/ngx-openlayers@22.2.0 --project my-app
+ng add @workletjs/ngx-openlayers@22.3.0 --project my-app
 ```
 
 The command saves the library as an application dependency, adds missing compatible CDK and
@@ -69,9 +64,9 @@ An interactive prompt asks whether to generate a **map example**, defaulting to 
 `--example` or `--no-example` skips that prompt; non-interactive runs also default to no example.
 
 ```bash
-ng add @workletjs/ngx-openlayers@22.2.0 --project my-app --no-example
-ng add @workletjs/ngx-openlayers@22.2.0 --project my-app --example
-ng add @workletjs/ngx-openlayers@22.2.0 --project my-app --example --example-name demo-map --route demo
+ng add @workletjs/ngx-openlayers@22.3.0 --project my-app --no-example
+ng add @workletjs/ngx-openlayers@22.3.0 --project my-app --example
+ng add @workletjs/ngx-openlayers@22.3.0 --project my-app --example --example-name demo-map --route demo
 ```
 
 The default example is `map-example` at `/map`; the customized example above is available at
@@ -81,7 +76,7 @@ lazy route is inserted first while retaining the relative order of existing rout
 
 ### Create a map application
 
-In an existing workspace with `@workletjs/ngx-openlayers@22.2.0` installed, generate a **map
+In an existing workspace with `@workletjs/ngx-openlayers@22.3.0` installed, generate a **map
 application template**:
 
 ```bash
@@ -140,16 +135,15 @@ The collection follows the
 
 ## 📦 Manual Installation
 
-The current source build requires an Angular 22.3.x application. The commands below install the
-published `22.2.0` release, which requires Angular 22.2.x with OpenLayers `~10.11.0` and CDK
-`~22.2.0`:
+For version `22.3.0`, use an Angular 22.3.x application and install the library with OpenLayers
+`~10.11.0` and CDK `~22.3.0`:
 
 ```bash
-npm install @workletjs/ngx-openlayers@22.2.0 'ol@~10.11.0' '@angular/cdk@~22.2.0' --save
+npm install @workletjs/ngx-openlayers@22.3.0 'ol@~10.11.0' '@angular/cdk@~22.3.0' --save
 # or
-yarn add @workletjs/ngx-openlayers@22.2.0 'ol@~10.11.0' '@angular/cdk@~22.2.0'
+yarn add @workletjs/ngx-openlayers@22.3.0 'ol@~10.11.0' '@angular/cdk@~22.3.0'
 # or
-pnpm add @workletjs/ngx-openlayers@22.2.0 'ol@~10.11.0' '@angular/cdk@~22.2.0'
+pnpm add @workletjs/ngx-openlayers@22.3.0 'ol@~10.11.0' '@angular/cdk@~22.3.0'
 ```
 
 For another library version, choose Angular, CDK and OpenLayers versions from that release's peer
