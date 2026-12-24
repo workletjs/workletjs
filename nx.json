@@ -17,7 +17,7 @@
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
     },
-    "@nx/angular:package": {
+    "@nx/angular:library": {
       "cache": true,
       "dependsOn": ["^build"],
       "inputs": ["production", "^production"]
